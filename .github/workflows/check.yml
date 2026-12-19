@@ -5,14 +5,34 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: python3 -m unittest -v
-      - run: python3 invariant.py --strict
+      - run: python3 invariant.py
       - run: node test_ui.cjs
-      - run: python3 sample/capture.py | diff - sample/checks.json
+      - name: Reject strict legacy evidence and retain readable reports
+        shell: bash
+        run: |
+          for ref in demo-base demo-broken demo-fixed; do
+            code=0
+            python3 invariant.py sample --refs "$ref" --strict -o "$ref.html" > "$ref.log" || code=$?
+            test "$code" = 2
+            grep -F 'Legacy unverified' "$ref.log"
+            test -s "$ref.html"
+          done
+      - name: Check trusted fixture reproducibility
+        shell: bash
+        run: python3 sample/capture.py | diff - sample/checks.json
+      - name: Gate matched baseline, regression, stale, recheck, recovery and malformed evidence
+        run: python3 demo_evidence.py
