@@ -148,3 +148,21 @@ assert.match(world.innerHTML,/r="23"/)
 execute("choose(0);paint()")
 assert.doesNotMatch(world.innerHTML,/r="23"/)
 console.log('Deleted module, snapshot filters and canceled replay passed')
+
+if(process.argv[2]){
+ const script=fs.readFileSync(process.argv[2],'utf8').split('<script>')[1].split('</script>')[0]
+ const fixture=vm.createContext({document:ctx.document,URL:ctx.URL,Blob,setTimeout(){}})
+ vm.runInContext(script,fixture)
+ for(const [i,label,transition] of [[0,'Verified pass','baseline'],[1,'Verified failure','Regression'],
+    [2,'Stale','Stale observation'],[3,'Verified failure','Stale observation'],[4,'Verified pass','Recovered']]){
+  vm.runInContext('choose('+i+');download()',fixture)
+  assert.ok(app.innerHTML.includes(label)&&app.innerHTML.includes(transition))
+  if(i===2)assert.doesNotMatch(app.innerHTML,/class="ring"/)
+  contents.text().then(s=>{
+   assert.ok(s.includes('Business evidence — '+label)&&s.includes(transition))
+   if(i===1)assert.ok(s.includes('SKU-10')&&s.includes('expected 3, actual 6'))
+   if(i===2)assert.ok(s.includes('Modified · filters.py'))
+  })
+ }
+ console.log('Matched and stale evidence dashboard scenarios rendered')
+}

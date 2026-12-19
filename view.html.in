@@ -145,6 +145,22 @@ button:not(:disabled):active{transform:translateY(1px)}
  .legend{gap:8px}.inspector{max-height:none}.title{gap:8px}
 }
 
+.tag.stale,.blocked{color:#ffcc81;background:#312719;border-color:#76552c}
+.tag.invalid{color:#ffac8a;background:#362421;border-color:#874939}
+.tag.legacy{color:#c3bfdc;background:#25253a;border-color:#47455b}
+.audit,.prior,.blocked{font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.audit,.blocked{padding:9px 16px}
+.audit summary,.prior summary{cursor:pointer;color:var(--blue)}
+.audit small{float:right;color:var(--mute)}
+.audit>div{max-height:225px;overflow:auto;padding-right:6px}
+.audit p{margin:7px 0;color:#c9d4ea}
+.audit p:nth-child(3){color:#e6d3a6}
+.audit[open]>div,.prior[open] p,.info .stats,.title .tag{animation:revealEvidence .18s ease-out}
+@keyframes revealEvidence{from{opacity:.55;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.rulelist{max-height:176px;overflow:auto;scrollbar-width:thin}
+.stats>div{min-width:0;overflow-wrap:anywhere}
+@media(min-width:970px){aside.panel{max-height:clamp(475px,65vh,720px);overflow:auto}aside.panel>*{flex-shrink:0}}
+@media(max-width:680px){.stats strong{font-size:21px}.audit small{font-size:10px}}
 </style></head><body>
 <header><div class="bar">
 <svg width="32" height="36" viewBox="0 0 40 40" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.3">
@@ -159,7 +175,7 @@ const data=/*DATA*/;
 const $=id=>document.getElementById(id), e=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let idx=data.initial, tab=0, selected=0, focusFile='', fileList=[]
 const run=()=>data.runs[idx], failures=h=>h.results.filter(c=>!c.ok).length
-function pick(i){clearSelection();selected=i;focusFile='';if(tab!==2)tab=0;render()}
+function pick(i){clearSelection();selected=i;focusFile='';if(tab!==2)tab=0;render();if(tab===0)centerSelection()}
 
 const paths={
  map:'M12 2 2 8l10 6 10-6zM2 12l10 6 10-6M2 16l10 6 10-6',
@@ -190,7 +206,7 @@ const palette=themes.map(([a,b,c,d],i)=>`
 <linearGradient id="t${i}" x2="1" y2=".75"><stop stop-color="${b}"/><stop offset=".56" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')
 
 // A comparison is a display overlay. Paths and stages always use one backend trace.
-if(data.report_version!==3){
+if(data.report_version!==4){
  $('app').textContent='Unsupported report version. Rebuild this report with Invariant.'
  throw Error('Unsupported report version')
 }
@@ -229,6 +245,7 @@ function prepare(h){
  })
  const affected=side==='compare'?h.affected:Object.keys(v[side].distance)
  scene={...h,edges,affected,labels:moduleLabels(edges,fileList),
+  failures:new Set(h.results.filter(r=>r.status==='Verified failure').map(r=>r.module)),
   added:new Set(v.relations.added.map(e=>edgeKey(...e))),
   removed:new Set(v.relations.removed.map(e=>edgeKey(...e)))}
 }
@@ -275,7 +292,7 @@ function restore(){pathFocus=null;render()}
 function centerSelection(){
  const world=$('world')
  if(reduced||mobile()||!world?.querySelectorAll||fileList.length>60)return
- const names=pathFocus?.nodes||[focusFile]
+ const names=pathFocus?.nodes||[focusFile||run().results[selected]?.module]
  const points=[...world.querySelectorAll('.node')].filter(n=>names.includes(n.getAttribute('aria-label')))
  if(!points.length)return
  const centers=points.map(n=>n.transform.baseVal.getItem(0).matrix)
@@ -490,7 +507,7 @@ function draw(h,focus){
   let [x,y]=points[n]||[W/2,H/2]
   const lift=0,dep=(y-H/2+lift)*.92
   pos[n]=flat?[W/2+(x-W/2)*zoom,H/2+(y-H/2)*zoom,0,zoom]:project(x-W/2,(dep*Math.sin(.53)-(y-H/2))/Math.cos(.53),dep)
-  type[n]=h.impact.changes[n]==='deleted'?2:h.changed.includes(n)?(h.results.some(r=>!r.ok&&r.module===n)?2:4):active.has(n)?1:0
+  type[n]=h.impact.changes[n]==='deleted'?2:h.changed.includes(n)?(h.failures.has(n)?2:4):active.has(n)?1:0
   if(n===focus&&!h.changed.includes(n))type[n]=3
  })
  // Fit the orbit at the default zoom while leaving manual zoom unconstrained.
@@ -673,7 +690,7 @@ function pane(h,c){
  if(tab===1)return '<div class="content"><h2>Source changes</h2><p class="muted">'+(idx?'Compared with '+e(data.runs[idx-1].ref):'First snapshot establishes the baseline.')+'</p>'+Object.entries(h.diff).map(([n,s])=>'<b>'+e(n)+'</b><pre>'+s.split('\n').map(line=>'<span style="color:'+(line.startsWith('+')?'#76ebc4':line.startsWith('-')?'#ffa692':'inherit')+'">'+e(line)+'</span>').join('\n')+'</pre>').join('')+(c?'<h3>Review these checks</h3>'+e(h.results.filter(r=>h.affected.includes(r.module)).map(r=>r.name).join(', ')||'No check mapped to an affected file'):'')+'</div>'
  if(tab===2){
  const keys=[...new Set(h.rows.flatMap(r=>Object.keys(r)))]
- return '<div class="content"><h2>Captured inputs</h2><div class="scroll"><table><thead><tr>'+keys.map(k=>'<th>'+e(k)+'</th>').join('')+'</tr></thead><tbody>'+h.rows.map(r=>'<tr>'+keys.map(k=>'<td>'+e(r[k]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><details open><summary>Rule and recorded output</summary><pre>'+e(JSON.stringify(c.spec,null,2))+'</pre></details></div>'
+ return '<div class="content"><h2>Captured inputs</h2><div class="scroll"><table><thead><tr>'+keys.map(k=>'<th>'+e(k)+'</th>').join('')+'</tr></thead><tbody>'+h.rows.map(r=>'<tr>'+keys.map(k=>'<td>'+e(Object.hasOwn(r,k)?r[k]:'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><details open><summary>Rule and recorded output</summary><pre>'+e(JSON.stringify(c.spec,null,2))+'</pre></details></div>'
  }
  return `<div class="content"><h2>Import diagnostics</h2>
  <p>Import root · <code>${e(h.source_root)}</code></p>
@@ -686,15 +703,60 @@ function icon(pass){
  return '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="'+(pass?'#61dfb8':'#ff837a')+'" stroke-width="1.65" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="'+(pass?'M6 10l3 3 5-6':'M7 7l6 6M13 7l-6 6')+'"/></svg>'
 }
 
-function rulePanel(r,c,n){
- const rules=r.map((x,i)=>`<button class="rule ${selected===i?'on':''} ${x.ok?'':'no'}" onclick="pick(${i})">${icon(x.ok)}<span class="grow" style="overflow-wrap:anywhere">${e(x.name)}</span><code>${e(x.module)}</code></button>`).join('')
- const pct=Math.round(100*(r.length-n)/r.length)
- return ` <div class="row line section"><div class="ring" style="background:conic-gradient(var(--mint) ${pct}%,var(--red) 0)"><b>${pct}%</b></div><div class="grow"><h2>Business rules</h2><small>${r.length-n} of ${r.length} passed</small></div><button class="ghost" onclick="tab=1;render()">View diff ${glyph('up',14)}</button></div>
- ${rules}
+const verified=h=>['Verified pass','Verified failure'].includes(h.evidence)
+const badges={
+ 'Verified pass':['','✓'],'Verified failure':['fail','×'],Missing:['structural','–'],
+ Invalid:['invalid','!'],Stale:['stale','◷'],'Legacy unverified':['legacy','◇']
+}
+function badge(h){
+ const [tone,mark]=badges[h.evidence]
+ return `<span class="tag ${tone}">${mark} ${e(h.evidence)}</span>`
+}
+function evidenceLines(h){
+ const m=h.meta
+ return [
+  'Business evidence — '+h.evidence,
+  'Verified evaluations · '+h.evaluated+' of '+h.results.length+' recorded comparisons',
+  h.reason,
+  ...(m.schema_version?[
+   'Schema v'+m.schema_version+' · '+m.capture_id,
+   'Captured '+m.captured_at+' · '+m.producer,
+   ...(m.revision?['Producer revision · '+m.revision]:[]),
+   'Source freshness · '+(h.evidence==='Stale'?'Mismatch':'Matched'),
+   'Captured root · '+m.source_root+' · analyzed root · '+h.source_root,
+   'Captured SHA-256 · '+m.saved,'Analyzed SHA-256 · '+m.current
+  ]:['Freshness unknown · supply a fresh v1 capture.']),
+  ...(h.missing_required.length?['Strict gate blocked · missing required IDs · '+h.missing_required.join(', ')]:[]),
+  'Static paths indicate potential exposure only. A match cannot authenticate observations.'
+ ]
+}
+function changeLines(h){
+ return h.transitions.map(t=>(t.id===null?'':t.id+' · ')+t.kind)
+}
+function evidencePanel(h){
+ return `<details class="audit line"><summary>Evidence inspector <small>${h.evaluated} verified evaluations</small></summary>
+ <div>${evidenceLines(h).map(s=>'<p>'+e(s)+'</p>').join('')}
+ ${h.transitions.length?'<b>Compared with '+e(prior()?.ref)+'</b>'+changeLines(h).map(s=>'<p>'+e(s)+'</p>').join(''):''}</div></details>
+ ${h.missing_required.length?'<div class="blocked">Strict gate blocked · missing '+e(h.missing_required.join(', '))+'</div>':''}`
+}
+function previousLine(c){
+ if(c.id===null)return ''
+ const old=prior()?.results.find(r=>r.id===c.id)
+ return old?'Previous · '+old.status+' · expected '+old.expected+', actual '+old.actual+(old.notes.length?' · '+old.notes.join(' · '):''):''
+}
+function rulePanel(h,r,c,n){
+ const valid=verified(h)
+ const rules=r.map((x,i)=>`<button class="rule ${selected===i?'on':''} ${x.ok?'':'no'}" aria-pressed="${selected===i}" onclick="pick(${i})" title="${e(x.status)}">${valid?icon(x.ok):x.ok?'◇':'≠'}<span class="grow" style="overflow-wrap:anywhere">${e(x.name)}</span><code>${e(x.module)}</code></button>`).join('')
+ const pct=Math.floor(100*(r.length-n)/r.length)
+ const change=h.transitions.find(t=>t.id===c.id)
+ const previous=previousLine(c)
+ return `<div class="row line section">${valid?`<div class="ring" style="background:conic-gradient(var(--mint) ${pct}%,var(--red) 0)"><b>${pct}%</b></div>`:''}<div class="grow"><h2>Business rules</h2><small>${valid?(r.length-n)+' of '+r.length+' passed':n+' recorded '+(n===1?'mismatch':'mismatches')+' · unverified'}</small></div><button class="ghost" onclick="tab=1;render()">View diff ${glyph('up',14)}</button></div>
+ <div class="rulelist">${rules}</div>
  <div class="section info">
- <div class="kicker">${e(c.rule.toUpperCase())} / ${({filter:'MATCHING ROWS',range:'OUT OF RANGE',unique:'DUPLICATE VALUES',sum:'TOTAL'})[c.rule]}</div>
+ <div class="kicker">${e(c.rule.toUpperCase())} · ${e(c.status)}${change?' / '+e(change.kind):''}</div>
  <div class="stats"><div><small>Expected</small><strong>${e(c.expected)}</strong></div>${glyph('next')}<div class="${c.ok?'':'wrong'}"><small>Actual</small><strong>${e(c.actual)}</strong></div></div>
- ${c.notes.map(t=>`<p>${e(t)}</p>`).join('')||'<p>Recorded values satisfy this rule.</p>'}
+ ${c.notes.map(t=>`<p>${e(t)}</p>`).join('')||'<p>Recorded values agree with the rule.</p>'}
+ ${previous?'<details class="prior"><summary>Compare observations · '+e(c.id)+'</summary><p>'+e(previous)+'</p></details>':''}
  <button class="link" onclick="tab=2;render()">Inspect inputs ${glyph('next',16)}</button></div>`
 }
 
@@ -714,22 +776,28 @@ function structurePanel(h){
 
 function render(){
  const revisionFocus=document.activeElement?.closest?.('.track')
+ const keepAudit=!entering&&document.querySelector?.('.audit')?.open
+ const keepPrevious=!entering&&document.querySelector?.('.prior')?.open
  const h=run(),r=h.results,c=r[selected],n=failures(h)
  const partial=h.impact.partial
  if(!c&&tab===2)tab=0
  prepare(h)
  if(tab!==0)clearSelection()
  const tabs=['Impact map','Changes','Data','Imports'].map((label,i)=>`<button class="${i===tab?'on':''}" ${i===2&&!c?'disabled title="Data requires valid checks.json"':''} onclick="tab=${i};render()">${glyph(['map','diff','table','imports'][i],16)}${label}</button>`).join('')
- const track=data.runs.map((s,i)=>`<button aria-current="${idx===i?'step':'false'}" class="${idx===i?'on':''}" title="${e(s.title)}" onclick="choose(${i})">${s.results.length?icon(!failures(s)):glyph('map')}<span class="grow"><strong>${e(s.ref)}</strong><small>${!s.results.length?e(s.evidence)+' evidence':failures(s)?failures(s)+' failed':'All checks passed'}</small><small class="counts">${summary(s)}</small></span><span class="mono muted">${e(s.sha)}</span></button>`).join('')
+ const track=data.runs.map((s,i)=>`<button aria-current="${idx===i?'step':'false'}" class="${idx===i?'on':''}" title="${e(s.title)}" onclick="choose(${i})">${verified(s)?icon(!failures(s)):glyph('map')}<span class="grow"><strong>${e(s.ref)}</strong><small>${e(s.evidence)}</small><small class="counts">${summary(s)}</small></span><span class="mono muted">${e(s.sha)}</span></button>`).join('')
  $('project').textContent=data.name
  $('app').innerHTML=`
- <div class="title row"><h1>Impact explorer</h1><span class="tag ${!c?'structural':n?'fail':''}">${!c?'Structural Analysis':n?n+' FAILED':'ALL PASSED'}</span><div class="grow"></div><nav>${tabs}</nav></div>
+ <div class="title row"><h1>Impact explorer</h1>${badge(h)}<div class="grow"></div><nav>${tabs}</nav></div>
  ${partial?`<details class="warning"><summary>Partial map · ${countLabel(h.impact.warnings.length,'analysis warning')}</summary>${h.impact.warnings.map(w=>`<p>${e(w)}</p>`).join('')}</details>`:''}<div class="layout"><section class="mapbox panel">${pane(h,c)}</section>
  <aside class="panel">
- ${focusFile?inspector(h,focusFile):c?rulePanel(r,c,n):structurePanel(h)}</aside></div>
+ ${focusFile?inspector(h,focusFile):evidencePanel(h)+(c?rulePanel(h,r,c,n):structurePanel(h))}</aside></div>
  <section class="panel hist"><div class="between"><h2>Revision history</h2><small class="wide">${e(h.title)}</small></div><div class="track">${track}</div></section>
  <footer>Invariant 0.4 &nbsp; · &nbsp; Offline snapshot &nbsp; · &nbsp; Replay follows potential impact through static imports.</footer>`
  if(document.querySelector){
+  if(keepAudit)document.querySelector('.audit')?.setAttribute('open','')
+  if(keepPrevious)document.querySelector('.prior')?.setAttribute('open','')
+  const chosen=document.querySelector('.rule.on')
+  if(chosen)chosen.parentNode.scrollTop=chosen.offsetTop-chosen.parentNode.offsetTop-chosen.parentNode.clientHeight/2
   const active=document.querySelector('.track .on')
   if(revisionFocus&&active)active.focus({preventScroll:true})
   if(active)active.parentNode.scrollLeft=active.offsetLeft-active.parentNode.offsetLeft-(active.parentNode.clientWidth-active.offsetWidth)/2
@@ -740,7 +808,13 @@ function render(){
   }
  }
 }
-if(typeof window!=='undefined')window.addEventListener('resize',()=>{if(tab===0)render()})
+if(typeof window!=='undefined'){
+ let lastWidth=window.innerWidth
+ window.addEventListener('resize',()=>{
+  if(tab===0&&lastWidth!==window.innerWidth)render()
+  lastWidth=window.innerWidth
+ })
+}
 
 function download(){
  try{
@@ -755,11 +829,12 @@ function saveMarkdown(){
  const list=items=>items.map(safe).join(', ')||'None'
  const md=['# '+safe(data.name)+' · '+safe(h.ref),'Revision '+h.sha,
   'Current modules — '+Object.keys(h.edges).length,'Changed modules — '+list(h.changed),'Potential impact — '+list(h.affected),
+  ...evidenceLines(h).map(safe), ...changeLines(h).map(safe),
   ...historyText(h,safe),
   'Import root — '+safe(h.source_root),
   ...h.imports.map(r=>'- '+safe(r.source)+':'+r.line+' · '+r.category+' · '+safe(r.statement)+' → '+safe(r.target)),
   'External candidates — '+list(h.external),'Import warnings — '+list(h.warnings),
-  ...(h.results.length?h.results.map(c=>'## '+safe(c.name)+' — '+(c.ok?'PASS':'FAIL')+'\n\n'+safe(c.module)+' · '+c.rule+' · expected '+c.expected+', actual '+c.actual+'\n\n'+c.notes.map(safe).join('\n')):
+  ...(h.results.length?h.results.map(c=>'## '+safe(c.name)+' — '+c.status+(c.id===null?'':' · '+safe(c.id))+'\n\n'+'Declared module · '+safe(c.module)+' · '+c.rule+' · expected '+c.expected+', actual '+c.actual+'\n\n'+c.notes.map(safe).join('\n')+'\n'+safe(previousLine(c))):
    ['## Structural Analysis','Business evidence — '+h.evidence+' · '+safe(h.reason),
     countLabel(Object.keys(h.edges).length,'module')+' · '+edgeCount(h)+(edgeCount(h)===1?' local dependency':' local dependencies'),
     ...Object.entries(h.edges).map(([name,imports])=>'- '+safe(name)+' → '+list(imports))])

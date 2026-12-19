@@ -135,10 +135,12 @@ def main():
     refs = args.refs or (['working'] if args.root else ['demo-base','demo-broken','demo-fixed'])
     root = (args.root or HOME/'sample').resolve()
     history = analyze(root, refs, args.source_root)
-    payload = json.dumps(dict(report_version=3, name=root.name if args.root else 'Roastery', runs=history,
+    payload = json.dumps(dict(report_version=4, name=root.name if args.root else 'Roastery', runs=history,
                              initial=1 if not args.root and not args.refs else len(history)-1),
                          allow_nan=False).replace('<',r'\u003c')
     out = Path(args.o)
+    if out.resolve().is_relative_to(root):
+        raise ValueError('choose an HTML output outside the inspected project')
     if out.suffix.lower() != '.html' or out.is_symlink():
         raise ValueError('choose an HTML output path')
     template = (HOME/'view.html.in').read_text(encoding='utf8')

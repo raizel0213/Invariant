@@ -36,3 +36,4 @@ jobs:
         run: python3 sample/capture.py | diff - sample/checks.json
       - name: Gate matched baseline, regression, stale, recheck, recovery and malformed evidence
         run: python3 demo_evidence.py
+      - run: node test_ui.cjs Invariant-Evidence-Intelligence.html

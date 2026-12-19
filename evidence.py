@@ -5,6 +5,7 @@ from decimal import Decimal, localcontext, Inexact
 from hashlib import sha256
 import json
 from pathlib import PurePosixPath
+from import_resolver import included
 import re
 
 PASS, FAIL = 'Verified pass', 'Verified failure'
@@ -203,7 +204,9 @@ def validate_capture(data):
         text(data[k], k)
     if 'revision' in data:
         text(data['revision'], 'revision')
-    datetime.strptime(data['captured_at'], '%Y-%m-%dT%H:%M:%SZ')
+    stamp = data['captured_at']
+    fmt = '%Y-%m-%dT%H:%M:%SZ'
+    require(datetime.strptime(stamp, fmt).strftime(fmt)==stamp, 'expected UTC YYYY-MM-DDTHH:MM:SSZ')
     root = PurePosixPath(data['source_root'])
     require(not root.is_absolute() and '..' not in root.parts and str(root)==data['source_root'],
             'invalid source_root')
@@ -215,9 +218,11 @@ def validate_capture(data):
     for k in paths:
         path = PurePosixPath(text(k,'path'))
         require(not path.is_absolute() and '..' not in path.parts and path.as_posix()==k and
-                k.endswith('.py'), 'invalid source path')
+                included(k), 'invalid source path')
+    require(not root.parts or any(k.startswith(str(root)+'/') for k in paths),
+            'capture source_root contains no Python modules')
     for digest in [fp['digest'],*paths.values()]:
-        require(re.fullmatch('[0-9a-f]{64}',digest), 'invalid sha256 digest')
+        require(isinstance(digest,str) and re.fullmatch('[0-9a-f]{64}',digest), 'invalid sha256 digest')
     validate_rules(data,paths)
 
 
@@ -235,7 +240,8 @@ def classify(read_capture, blobs, source_root):
         meta = {}
         legacy = 'schema_version' not in data
         if legacy:
-            require(set(data)=={'rows','checks'}, 'missing schema_version')
+            require(set(data)=={'rows','checks'} and not any('id' in c for c in data['checks']),
+                    'missing schema_version for versioned capture')
             for c in data['checks']:
                 require(c['module'] in blobs, 'unknown check module '+str(c['module']))
                 text(c['name'],'name')

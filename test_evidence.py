@@ -226,3 +226,38 @@ class Evidence(unittest.TestCase):
         self.assertEqual(self.scan()['evidence'],'Verified pass')
         self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,2)
         self.assertEqual(self.path.read_bytes(),saved)
+
+    def test_reject_output_in_project(self):
+        dest=self.root/'report.html'
+        result=subprocess.run([sys.executable,HOME/'invariant.py',self.root,'-o',dest],capture_output=True)
+        self.assertEqual(result.returncode,2)
+        self.assertFalse(dest.exists())
+
+    def test_fingerprint_and_json_inconsistency(self):
+        self.data['fingerprint']['digest']='0'*64
+        self.save(self.data)
+        self.assertEqual(self.scan()['evidence'],'Invalid')
+        self.data=fixture(self.blobs)
+        for raw in ['"actual":3,"actual":3','"actual":3.0000000000000001','"actual":1e-999']:
+            self.path.write_text(json.dumps(self.data).replace('"actual": 3',raw))
+            self.assertEqual(self.scan()['evidence'],'Invalid')
+        self.save(dict(rows=self.data['rows'],checks=self.data['checks']))
+        self.assertEqual(self.scan()['evidence'],'Invalid')
+
+    def test_adjacent_gap_and_retained_requirements(self):
+        self.baseline()
+        self.path.unlink()
+        self.git('commit','-qam','gap')
+        self.data['checks'].pop()
+        self.save(self.data)
+        run=self.scan('HEAD~1','HEAD','working')
+        self.assertEqual(run['missing_required'],['floor'])
+        self.assertEqual(run['transitions'][0]['kind'],'Missing observation')
+        self.gate(0,2,'HEAD~1','HEAD','working')
+        self.gate(0,0,'HEAD','working')
+
+    def test_helper_rejects_legacy(self):
+        cmd=[sys.executable,HOME/'capture_evidence.py',self.root,HOME/'sample/checks.json',
+             '--producer','trusted','--capture-id','batch']
+        self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,2)
+        self.assertFalse(self.path.exists())
