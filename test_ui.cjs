@@ -17,8 +17,9 @@ vm.runInContext('choose(1);tab=0;render()',ctx);
 for(const action of ['tab=1;render()', 'tab=2;render()', 'tab=3;render()', 'tab=0;choose(2)', 'download()'])
  vm.runInContext(action,ctx);
 assert.doesNotMatch(app.innerHTML,/Unexpected ·/);
-assert.match(app.innerHTML,/All checks passed/);
-contents.text().then(s=>{assert.match(s,/Tea replenishment — PASS/); console.log('Dashboard logic and export passed')});
+assert.match(app.innerHTML,/Legacy unverified/);
+assert.doesNotMatch(app.innerHTML,/All checks passed|ALL PASSED|class="ring"/);
+contents.text().then(s=>{assert.match(s,/Tea replenishment — Legacy unverified/); console.log('Dashboard logic and export passed')});
 
 // Exercise the same camera math and state transitions used in the offline file.
 const world = {};
@@ -95,7 +96,7 @@ execute("Object.assign(run(),{evidence:'Invalid',reason:'<bad>'});render()")
 assert.match(app.innerHTML,/Invalid/)
 assert.match(app.innerHTML,/&lt;bad&gt;/)
 execute('choose(2)')
-assert.match(app.innerHTML,/ALL PASSED/)
+assert.match(app.innerHTML,/Evidence inspector/)
 
 execute("choose(1);inspect(fileList.indexOf('inventory.py'))")
 assert.match(app.innerHTML,/inventory.py:2/)
