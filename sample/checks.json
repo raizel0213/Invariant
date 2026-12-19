@@ -1,0 +1,130 @@
+{
+  "rows": [
+    {
+      "id": "SKU-01",
+      "group": "Tea",
+      "stock": 1,
+      "reorder": 5,
+      "price": 101
+    },
+    {
+      "id": "SKU-02",
+      "group": "Tea",
+      "stock": 4,
+      "reorder": 5,
+      "price": 102
+    },
+    {
+      "id": "SKU-03",
+      "group": "Tea",
+      "stock": 0,
+      "reorder": 5,
+      "price": 103
+    },
+    {
+      "id": "SKU-04",
+      "group": "Tea",
+      "stock": 5,
+      "reorder": 5,
+      "price": 104
+    },
+    {
+      "id": "SKU-05",
+      "group": "Tea",
+      "stock": 8,
+      "reorder": 5,
+      "price": 105
+    },
+    {
+      "id": "SKU-06",
+      "group": "Tea",
+      "stock": 9,
+      "reorder": 5,
+      "price": 106
+    },
+    {
+      "id": "SKU-07",
+      "group": "Coffee",
+      "stock": 3,
+      "reorder": 5,
+      "price": 107
+    },
+    {
+      "id": "SKU-08",
+      "group": "Coffee",
+      "stock": 2,
+      "reorder": 5,
+      "price": 108
+    },
+    {
+      "id": "SKU-09",
+      "group": "Coffee",
+      "stock": 9,
+      "reorder": 5,
+      "price": 109
+    },
+    {
+      "id": "SKU-10",
+      "group": "Coffee",
+      "stock": 0,
+      "reorder": 5,
+      "price": 110
+    },
+    {
+      "id": "SKU-11",
+      "group": "Coffee",
+      "stock": 7,
+      "reorder": 5,
+      "price": 111
+    },
+    {
+      "id": "SKU-12",
+      "group": "Coffee",
+      "stock": 5,
+      "reorder": 5,
+      "price": 112
+    }
+  ],
+  "checks": [
+    {
+      "name": "Tea replenishment",
+      "rule": "filter",
+      "where": {
+        "group": "Tea"
+      },
+      "below": [
+        "stock",
+        "reorder"
+      ],
+      "actual": [
+        "SKU-01",
+        "SKU-02",
+        "SKU-03"
+      ],
+      "module": "filters.py"
+    },
+    {
+      "name": "Inventory value",
+      "rule": "sum",
+      "fields": [
+        "stock",
+        "price"
+      ],
+      "actual": 5678,
+      "module": "pricing.py"
+    },
+    {
+      "name": "Catalog identity",
+      "rule": "unique",
+      "field": "id",
+      "module": "catalog.py"
+    },
+    {
+      "name": "Stock floor",
+      "rule": "range",
+      "field": "stock",
+      "min": 0,
+      "module": "inventory.py"
+    }
+  ]
+}
