@@ -96,22 +96,70 @@ dialog h2{margin-bottom:16px}dialog p{color:#c6d2e8}dialog::backdrop{background:
 .arrive{animation:ignite .68s ease-out both}
 @media(prefers-reduced-motion:reduce){.sweep,.float,.radar,.arrive{animation:none}}
 @media(max-width:680px){.transport{gap:8px;padding:10px;flex-wrap:wrap;justify-content:space-between}.transport .grow{order:3;flex-basis:100%}}
+
+#motion{font-size:12px;padding:7px 9px;color:#c7d8f8}
+#notice:not(:empty){position:fixed;z-index:5;bottom:12px;left:4%;background:#182846;padding:12px;border:1px solid #425a8c;border-radius:10px}
+.warning{font-size:13px;margin:0 0 9px;overflow-wrap:anywhere}
+.warning summary{color:#ffc6a6}
+.inspector{max-height:485px;overflow:auto;font-size:13px;line-height:1.55;overflow-wrap:anywhere;scrollbar-color:#495b7c transparent}
+.inspector h2{margin:3px 0 8px}
+.inspector p{margin:6px 0;color:#ced9ed}
+.pathcard{border:1px solid #334565;background:#131f35;border-radius:10px;margin:10px 0;padding:10px 12px}
+.pathcard details{margin:6px 0}
+.connections{border-top:1px solid #273753;padding:10px 0}
+.counts{font-size:11px;line-height:1.4}
+.track{scrollbar-width:thin;scrollbar-color:#354564 transparent;position:relative}
+.track button{min-width:192px;position:relative}
+.track svg{flex-shrink:0}
+.track strong{font-size:12px}
+.track .counts{font-size:10px}
+.track button:focus-visible{outline-offset:-3px}
+#world{transform-box:view-box;transform-origin:center}
+.pathcard button:disabled{opacity:.6}
+@media(min-width:970px) and (max-height:810px){
+ .inspector{max-height:444px}
+ .track button{padding:6px 9px;gap:8px}
+ .hist{margin-top:10px}
+}
+.track .mono{font-size:10px;position:absolute;right:9px;top:8px}
+.track strong{display:block;padding-right:55px}
+.track button.on{box-shadow:inset 0 -2px #91baff}
+.track .on .counts{color:#c5dafa}
+.modes{padding:3px;border:1px solid #273753;border-radius:9px}
+.modes:empty{display:none}
+.modes button{font-size:12px;padding:5px 9px;border-radius:6px}
+.legend{gap:11px;font-size:11px;padding-bottom:10px}
+.node:focus-visible rect,.node:hover rect{stroke:#fff;stroke-width:2}
+.flow,.float,.radar,.sweep{animation-iteration-count:1}
+@keyframes settle{from{opacity:.42;transform:translateY(4px)}to{opacity:1;transform:none}}
+.inspector,.content{animation:settle .21s ease-out}
+button{transition:transform .14s,background .14s,border-color .14s}
+button:not(:disabled):hover{transform:translateY(-1px)}
+button:not(:disabled):active{transform:translateY(1px)}
+[data-still=yes] *{animation:none!important;transition:none!important}
+[data-still=yes] button{transform:none!important}
+@media(max-width:680px){
+ .bar{gap:5px}.bar>svg{width:24px}.brand{font-size:16px}#motion{max-width:102px;padding:6px;font-size:11px}
+ .bar .primary{font-size:11px;padding:7px;gap:4px}.bar .ghost{padding:3px}
+ .track .mono{display:none}.track strong{padding-right:0}.tools.modes{order:3;flex-basis:100%}.modes button{flex:1}
+ .legend{gap:8px}.inspector{max-height:none}.title{gap:8px}
+}
+
 </style></head><body>
 <header><div class="bar">
 <svg width="32" height="36" viewBox="0 0 40 40" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.3">
 <path d="M20 3 36 12 20 21 4 12Z" stroke="#86ebff"/><path d="m4 20 16 9 16-9" stroke="#6aaaff"/><path d="m4 28 16 9 16-9" stroke="#987dfa"/></svg>
 <span class="brand">Invariant</span><span class="split"></span><span class="crumb muted">Workspace</span><span class="crumb muted">/</span><b class="crumb" id="project"></b>
-<div class="grow"></div><button class="ghost" onclick="document.getElementById('help').showModal()" aria-label="Guide"><svg width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="9" cy="9" r="7.5"/><path d="M6.7 7a2.3 2.3 0 1 1 3.7 1.8Q9 9.5 9 11m0 1v1.5"/></svg>Guide</button>
+<div class="grow"></div><select id="motion" aria-label="Motion preference" onchange="setMotion(this.value)"><option value="auto">Auto motion</option><option value="full">Full motion</option><option value="off">Motion off</option></select><button class="ghost" onclick="document.getElementById('help').showModal()" aria-label="Guide"><svg width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="9" cy="9" r="7.5"/><path d="M6.7 7a2.3 2.3 0 1 1 3.7 1.8Q9 9.5 9 11m0 1v1.5"/></svg>Guide</button>
 <button class="primary" onclick="download()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg>Export report</button>
-</div></header><main id="app"></main>
-<dialog id="help"><h2>Investigate a regression</h2><p>Choose a snapshot to compare recorded results against the rules. In the bundled Roastery example, start at demo-broken, inspect Tea replenishment, then select demo-fixed.</p><p>Replay impact starts at the changed modules and travels one step at a time to modules that import them. Scrub the timeline to inspect each hop. Explode splits each module into a lid, crystal and base. This is a visual effect. Drag to orbit the map or use the arrow keys while focused. Zoom with + and −. Reset with 0. Switch to 2D for a flat view. Arrows point to imports. During replay, highlighted arrows reverse to show potential impact. Click a node to see its direct relationships. Impact follows imports backwards and includes changed files. This shows where to review, not proof of a cause.</p><p>Data shows the recorded inputs. A filter compares IDs including duplicates. Range and uniqueness count violations. Sum compares a captured total with a fresh calculation.</p><p>Use the Python CLI included in the release to analyze another project. This offline file displays a snapshot and does not read your disk. Review embedded data and source changes before sharing.</p><button class="primary" onclick="help.close()">Close guide</button></dialog>
+</div></header><div role="status" id="notice"></div><main id="app"></main>
+<dialog id="help"><h2>Investigate a regression</h2><p>Choose a snapshot to compare recorded results against the rules. In the bundled Roastery example, start at demo-broken, inspect Tea replenishment, then select demo-fixed.</p><p>Previous and Current filter the map for the selected comparison. Counts in the evidence panel refer to the selected revision. Comparison includes dashed removed edges and deleted modules. Its overlay is never used to derive paths. Click a module to inspect shortest reverse paths and expand individual steps. Motion off shows the final state immediately. Use the slider to inspect individual stages. Above 60 modules the map uses simplified symbols during navigation. Replay impact starts at the changed modules and travels one step at a time to modules that import them. Scrub the timeline to inspect each hop. Explode splits each module into a lid, crystal and base. This is a visual effect. Drag to orbit the map or use the arrow keys while focused. Zoom with + and −. Reset with 0. Switch to 2D for a flat view. Arrows point to imports. During replay, highlighted arrows reverse to show potential impact. Click a node to see its direct relationships. Impact follows imports backwards and includes changed files. This shows where to review, not proof of a cause.</p><p>Data shows the recorded inputs. A filter compares IDs including duplicates. Range and uniqueness count violations. Sum compares a captured total with a fresh calculation.</p><p>Use the Python CLI included in the release to analyze another project. This offline file displays a snapshot and does not read your disk. Review embedded data and source changes before sharing.</p><button class="primary" onclick="help.close()">Close guide</button></dialog>
 <script>
 const data=/*DATA*/;
 const $=id=>document.getElementById(id), e=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let idx=data.initial, tab=0, selected=0, focusFile='', fileList=[]
 const run=()=>data.runs[idx], failures=h=>h.results.filter(c=>!c.ok).length
-function choose(i){clearTrace();idx=i; selected=Math.max(0,run().results.findIndex(c=>!c.ok));focusFile='';render()}
-function pick(i){clearTrace();selected=i;focusFile='';if(tab!==2)tab=0;render()}
+function pick(i){clearSelection();selected=i;focusFile='';if(tab!==2)tab=0;render()}
 
 const paths={
  map:'M12 2 2 8l10 6 10-6zM2 12l10 6 10-6M2 16l10 6 10-6',
@@ -141,64 +189,206 @@ const palette=themes.map(([a,b,c,d],i)=>`
 <linearGradient id="r${i}" x1="1" y1="1" x2="0" y2="0"><stop stop-color="${c}"/><stop offset=".55" stop-color="${d}"/><stop offset="1" stop-color="${a}"/></linearGradient>
 <linearGradient id="t${i}" x2="1" y2=".75"><stop stop-color="${b}"/><stop offset=".56" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')
 
-// Each level represents one reverse import hop, not runtime execution.
-function levels(h){
- const distance=new Map(h.changed.filter(n=>Object.hasOwn(h.edges,n)).map(n=>[n,0]))
- const parents=new Map(Object.keys(h.edges).map(n=>[n,[]]))
- for(const [n,imports] of Object.entries(h.edges))for(const target of imports)parents.get(target)?.push(n)
- for(const [n,d] of distance)for(const parent of parents.get(n))if(!distance.has(parent))distance.set(parent,d+1)
- return distance
+// A comparison is a display overlay. Paths and stages always use one backend trace.
+if(data.report_version!==3){
+ $('app').textContent='Unsupported report version. Rebuild this report with Invariant.'
+ throw Error('Unsupported report version')
 }
+let side='compare',pathFocus=null,scene,frames=[],motion='auto',reduced=false,entering=false
+const preference=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null
+const sideName={before:'Previous',after:'Current',both:'Both',compare:'Comparison'}
+const prior=()=>data.runs[idx-1]
+const snapshot=s=>s==='before'?prior():run()
+const phase=()=>frames[Math.min(frames.length-1,Math.max(0,Math.floor(replay)))]
+const levels=()=>new Map((phase()?.trace.stages||[]).flatMap((stage,i)=>stage.map(n=>[n,i])))
+const reach=()=>Math.max(0,frames.length-1)
+function stage(h){
+ if(!frames.length)return 'No changed modules in this view'
+ if(replay<0)return scene.affected.length+' potentially affected · '+frames.length+' stages'
+ if(replay>=frames.length)return 'Trace complete · '+scene.affected.length+' affected'
+ const {hop,mode,nodes}=phase()
+ return sideName[mode]+' · '+(hop?'Hop '+hop:'Changed')+' · '+nodes.map(n=>scene.labels.get(n)).join(', ')
+}
+const edgeKey=(a,b)=>JSON.stringify([a,b])
+const layouts=new Map()
+const universe=Object.create(null)
+for(const h of data.runs)for(const [name,imports] of Object.entries(h.edges))
+ if(!universe[name])universe[name]=imports
+function prepare(h){
+ const v=h.impact,visible=side==='compare'?h:snapshot(side)
+ const edges=Object.fromEntries(Object.entries(visible.edges).map(([n,links])=>[n,[...links]]))
+ if(side==='compare'&&prior()){
+  for(const n of Object.keys(prior().edges))edges[n]??=[]
+  for(const [a,b] of v.relations.removed)edges[a].push(b)
+ }
+ fileList=Object.keys(edges).sort()
+ const modes=side==='compare'?v.phases:v[side].stages.length?[side]:[]
+ frames=modes.flatMap(mode=>{
+  const trace=mode==='both'?v.after:v[mode]
+  return trace.stages.map((nodes,hop)=>({mode,trace,nodes,hop}))
+ })
+ const affected=side==='compare'?h.affected:Object.keys(v[side].distance)
+ scene={...h,edges,affected,labels:moduleLabels(edges,fileList),
+  added:new Set(v.relations.added.map(e=>edgeKey(...e))),
+  removed:new Set(v.relations.removed.map(e=>edgeKey(...e)))}
+}
+function clearSelection(){
+ clearTrace();focusFile='';pathFocus=null;spinning=false;drag=null;suppress=false
+ split=opened?1:0
+ if(request&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(request)
+ request=0
+}
+function choose(i){
+ clearSelection();idx=i;side='compare'
+ selected=Math.max(0,run().results.findIndex(c=>!c.ok))
+ entering=true;render();entering=false
+}
+function switchSide(s){clearSelection();side=s;render()}
+function setMotion(value){
+ motion=value;reduced=value==='off'||(value==='auto'&&!!preference?.matches)
+ if(document.documentElement)document.documentElement.dataset.still=reduced?'yes':'no'
+ if(reduced){spinning=playing=false;split=opened?1:0;document.getAnimations?.().forEach(a=>a.cancel())}
+ render()
+}
+preference?.addEventListener?.('change',()=>{if(motion==='auto')setMotion('auto')})
+document.addEventListener?.('visibilitychange',()=>{
+ if(document.hidden){
+  if(request)cancelAnimationFrame(request)
+  request=0
+ }else if(playing||spinning||split!==Number(opened))schedule()
+})
+function route(s,n){
+ const t=run().impact[s]
+ if(t.distance[n]===undefined)return []
+ const path=[n]
+ while(t.parents[n].length){n=t.parents[n][0];path.push(n)}
+ return path.reverse()
+}
+function focusPath(s){
+ clearTrace()
+ const nodes=route(s,focusFile)
+ pathFocus={side:s,nodes,links:new Set(nodes.slice(1).map((n,i)=>edgeKey(n,nodes[i])))}
+ render();centerSelection()
+}
+function restore(){pathFocus=null;render()}
+// A short centering adjustment on selection only. Manual input takes over immediately.
+function centerSelection(){
+ const world=$('world')
+ if(reduced||mobile()||!world?.querySelectorAll||fileList.length>60)return
+ const names=pathFocus?.nodes||[focusFile]
+ const points=[...world.querySelectorAll('.node')].filter(n=>names.includes(n.getAttribute('aria-label')))
+ if(!points.length)return
+ const centers=points.map(n=>n.transform.baseVal.getItem(0).matrix)
+ const box=world.ownerSVGElement.viewBox.baseVal
+ const drift=(axis,size)=>Math.max(-.045,Math.min(.045,.5-centers.reduce((sum,c)=>sum+c[axis],0)/centers.length/size))*100
+ world.style.transform=`translate(${drift('e',box.width)}%,${drift('f',box.height)}%)`
+ world.style.transition='transform .36s ease-out'
+}
+function releaseCamera(){
+ const world=$('world')
+ if(world?.style){world.style.transition='none';world.style.transform=''}
+}
+function inspectPath(s,i){inspect(fileList.indexOf(route(s,focusFile)[i]))}
+function pathCard(s,n){
+ const path=route(s,n),h=snapshot(s)
+ if(!path.length)return ''
+ const steps=path.slice(1).map((user,i)=>{
+  const proof=h.imports.find(r=>r.source===user&&r.target===path[i]&&r.category.endsWith(' local'))
+  return `<details><summary>${i+1} · ${e(scene.labels.get(user))}${proof?':'+proof.line:''}</summary>
+   <p>${e(user)} imports ${e(path[i])}</p><code>${e(proof?.statement||'No source site available')}</code>
+   <button class="link" onclick="inspectPath('${s}',${i})">Inspect dependency</button></details>`
+ }).join('')
+ return `<section class="pathcard"><div class="between"><b>${sideName[s]} · ${e(h.ref)}</b><small>${countLabel(path.length-1,'hop')}</small></div>
+ <p>${path.map(p=>e(scene.labels.get(p))).join(' → ')}</p>
+ <small>Changed · ${e(path[0])}</small>${steps}
+ ${steps?`<button class="link" onclick="focusPath('${s}')">Focus path ${glyph('next',14)}</button>`:''}</section>`
+}
+function inspector(h,n){
+ const v=h.impact,kind=v.changes[n]
+ const a=n in v.before.distance,b=n in v.after.distance
+ const info=a&&b?'Both snapshots':a?'Previous only':b?'Current only':'Outside impact'
+ const sides=side==='compare'?['before','after']:[side]
+ return `<div class="section inspector">
+ <div class="between"><span class="kicker">${e(kind.toUpperCase())} · ${info}</span>
+ <button class="ghost" aria-label="Dismiss" onclick="clearSelection();render()">${glyph('x')}</button></div>
+ <h2>${e(n)}</h2>
+ ${kind==='deleted'?'<p>Historical module · absent from current source.</p>':''}
+ ${pathFocus?'<button class="link" onclick="restore()">Restore full graph</button>':''}
+ ${a||b?'<p>Potential impact follows imports in reverse. It does not establish a runtime failure.</p>':''}
+ ${sides.map(s=>pathCard(s,n)).join('')}
+ ${sides.map(s=>{
+  const snap=snapshot(s)
+  if(!snap?.edges[n])return ''
+  return `<div class="connections"><b>${sideName[s]} relationships</b>
+  <p>Imports &nbsp; ${e(snap.edges[n].join(', ')||'None locally')}</p>
+  <p>Used by &nbsp; ${e(Object.keys(snap.edges).filter(k=>snap.edges[k].includes(n)).join(', ')||'None locally')}</p>
+  ${importDetails(snap,n)}</div>`
+ }).join('')}</div>`
+}
+function summary(h){
+ const kinds=Object.values(h.impact.changes)
+ const total=k=>kinds.filter(v=>v===k).length
+ return h.impact.previous===null?'Baseline':`+${total('added')} added · −${total('deleted')} deleted · ${total('modified')} modified`
+}
+function historyText(h,safe){
+ const v=h.impact,lines=['## Potential impact · '+h.affected.length,summary(h),
+  'Current snapshot — '+safe(v.current),'Previous snapshot — '+safe(v.previous||'None'),
+  'Static reverse imports indicate potential impact only.',...v.warnings.map(w=>'Warning — '+safe(w))]
+ for(const [n,kind] of Object.entries(v.changes))if(kind!=='unchanged')lines.push('- '+kind+' · '+safe(n))
+ for(const [kind,pairs] of Object.entries(v.relations))
+  for(const [a,b] of pairs)lines.push('- '+kind+' · '+safe(a)+' → '+safe(b))
+ for(const s of ['before','after']){
+  const t=v[s],snap=snapshot(s)
+  if(!t.stages.length)continue
+  lines.push('### '+sideName[s]+' · '+safe(snap.ref))
+  t.stages.forEach((stage,i)=>lines.push('Hop '+i+' — '+stage.map(safe).join(', ')))
+  for(const r of snap.imports)if(r.category.endsWith(' local')&&t.parents[r.source]?.includes(r.target))
+   lines.push('- '+safe(r.target)+' → '+safe(r.source)+':'+r.line+' · '+safe(r.statement))
+ }
+ return lines
+}
+
 let replay=-1,playing=false,split=0,opened=false,last=0,request=0
-const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
 const clamp=x=>Math.max(0,Math.min(1,x))
 const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x))
-function reach(h){return Math.max(0,...levels(h).values())}
-function stage(h){
- const d=levels(h),depth=Math.max(0,...d.values()),k=Math.min(depth,Math.floor(Math.max(0,replay)))
- const list=[...d].filter(([n,i])=>i===k).map(([n])=>n)
- if(!d.size)return 'No changed modules in this map'
- if(replay<0)return d.size+' modules in the current impact path'
- if(replay>=depth+1)return 'Trace complete · '+d.size+' modules'
- return (k===0?'Changed':'Hop '+k)+' · '+list.join(', ')
-}
 function transport(h){
- const max=reach(h)+1,disabled=levels(h).size?'':'disabled'
+ const max=frames.length||1,disabled=frames.length?'':'disabled'
  return `<div class="transport">
- <button class="trace" id="replayBtn" onclick="toggleReplay()" ${disabled}>${glyph(playing?'pause':'play',15)}${playing?'Pause':replay<0||replay>=max?'Replay impact':'Resume'}</button>
- <div class="grow"><div id="caption">${e(stage(h))}</div><input aria-label="Impact replay position" type="range" id="seek" min="0" max="${max}" step="0.01" value="${Math.max(0,replay)}" ${disabled} oninput="scrub(this.value)"></div>
+ <button class="trace" id="replayBtn" onclick="toggleReplay()" ${disabled}>${glyph(playing?'pause':'play',15)}${reduced?'Show impact':playing?'Pause':replay<0||replay>=max?'Replay impact':'Resume'}</button>
+ <div class="grow"><div id="caption" aria-live="polite" title="${e(stage(h))}">${e(stage(h))}</div><input aria-label="Impact replay position" type="range" id="seek" min="0" max="${max}" step="0.01" value="${Math.max(0,replay)}" ${disabled} oninput="scrub(this.value)"></div>
  <button id="explode" aria-pressed="${opened}" onclick="explode()">${glyph('map',16)} ${opened?'Assemble':'Explode'}</button>
  </div>`
 }
 function schedule(){
- if(!request&&typeof requestAnimationFrame==='function')request=requestAnimationFrame(animateScene)
+ if(!document.hidden&&!request&&typeof requestAnimationFrame==='function')request=requestAnimationFrame(animateScene)
 }
 function animateScene(t){
  request=0
  if(tab!==0)return
- const dt=Math.min(90,t-last)
- if(dt>=50){
+ const previousStep=Math.floor(replay),wasSplitting=split!==Number(opened)
+ const dt=Math.min(fileList.length>60?360:90,t-last)
+ if(dt>=(fileList.length>60?85:50)){
   last=t
   const dest=opened?1:0
   if(split!==dest)split=dest?Math.min(1,split+dt/720):Math.max(0,split-dt/720)
   if(playing){
    replay=Math.min(reach(run())+1,replay+dt/1470)
-   if(replay>=reach(run())+1){playing=false;render()}
+   if(replay>=frames.length){playing=false;render();return}
    else{
     $('seek').value=replay
-    $('caption').textContent=stage(run())
+    if(previousStep!==Math.floor(replay))$('caption').title=$('caption').textContent=stage(run())
    }
   }
   if(spinning)yaw+=dt*.00032
-  paint()
+  if(spinning||wasSplitting||fileList.length<=60||previousStep!==Math.floor(replay))paint()
  }
  if(playing||spinning||split!==(opened?1:0))schedule()
 }
 function toggleReplay(){
- if(!levels(run()).size)return
+ if(!frames.length)return
+ if(reduced){clearSelection();replay=frames.length;render();return}
  if(!playing&&(replay<0||replay>=reach(run())+1))replay=0
- playing=!playing;spinning=false;focusFile=''
- yaw=0;tilt=.53;zoom=1
+ playing=!playing;spinning=false;focusFile='';pathFocus=null
  render();schedule()
 }
 function scrub(v){
@@ -206,17 +396,16 @@ function scrub(v){
   const btn=document.querySelector('[aria-label="Pause orbit"]')
   if(btn){btn.classList.remove('on');btn.title='Orbit map';btn.setAttribute('aria-label',btn.title);btn.innerHTML=glyph('play',16)}
  }
- replay=Number(v);playing=spinning=false;focusFile=''
- if(document.querySelector){
-  const pop=document.querySelector('.popup');if(pop)pop.remove()
- }
- $('replayBtn').innerHTML=glyph('play',15)+(replay>=reach(run())+1?'Replay impact':'Resume')
- $('caption').textContent=stage(run());paint()
+ const reset=!!focusFile
+ replay=Number(v);playing=spinning=false;focusFile='';pathFocus=null
+ if(reset){render();return}
+ $('replayBtn').innerHTML=glyph('play',15)+(reduced?'Show impact':replay>=reach(run())+1?'Replay impact':'Resume')
+ $('caption').title=$('caption').textContent=stage(run());paint()
 }
 function explode(){
  if(flat){flat=false;yaw=0;tilt=.53;zoom=1}
- focusFile='';opened=!opened
- if(reduced)split=opened?1:0
+ focusFile='';pathFocus=null;opened=!opened
+ if(reduced||fileList.length>60)split=opened?1:0
  render();schedule()
 }
 function clearTrace(){playing=false;replay=-1}
@@ -283,22 +472,25 @@ function moduleLabels(edges,names){
 }
 
 function draw(h,focus){
- const names=Object.keys(h.edges),tiny=mobile(),W=tiny?600:Math.max(948,names.length>12?names.length*75:0),H=tiny?Math.max(710,Math.ceil(names.length/2)*160+80):Math.max(460,names.length>7?names.length*86:0)
+ const names=fileList,tiny=mobile(),size=Object.keys(universe).length,compact=size>60
+ const W=tiny?600:Math.max(948,size>12?size*75:0),H=tiny?Math.max(710,Math.ceil(size/2)*160+80):Math.max(460,size>7?size*86:0)
  const packages=names.some(path=>path.includes('/')||path.length>19)
- const dist=levels(h),trace=replay>=0,cut=flat?0:ease(split),swing=trace&&!flat&&!reduced?.13*Math.sin(2*Math.PI*replay/(reach(h)+1)):0
- const camera=yaw+swing
- const points=arrange(h,W,H),ca=Math.cos(camera),sa=Math.sin(camera),ct=Math.cos(tilt),st=Math.sin(tilt)
+ const trace=replay>=0,frame=phase(),dist=frame?.trace.distance||{}
+ const progress=trace&&frame?frame.hop+Math.min(1,replay-frames.indexOf(frame)):0
+ const cut=flat?0:ease(split),camera=yaw
+ if(!layouts.has(tiny))layouts.set(tiny,arrange({edges:universe},W,H))
+ const points=layouts.get(tiny),ca=Math.cos(camera),sa=Math.sin(camera),ct=Math.cos(tilt),st=Math.sin(tilt)
  const round=v=>Math.round(v*10)/10
  function project(x,y,z){
-  const u=x*ca-z*sa,v=x*sa+z*ca,depth=v*ct+y*st,s=zoom*1700/(1700-depth)
+  const u=x*ca-z*sa,v=x*sa+z*ca,depth=v*ct+y*st,s=zoom*Math.max(1700,W,H)/(Math.max(1700,W,H)-depth)
   return [round(W/2+u*s),round(H/2+(v*st-y*ct)*s),depth,s]
  }
  const pos={},type={},active=new Set(h.affected)
  names.forEach(n=>{
-  let [x,y]=points[n]
+  let [x,y]=points[n]||[W/2,H/2]
   const lift=0,dep=(y-H/2+lift)*.92
   pos[n]=flat?[W/2+(x-W/2)*zoom,H/2+(y-H/2)*zoom,0,zoom]:project(x-W/2,(dep*Math.sin(.53)-(y-H/2))/Math.cos(.53),dep)
-  type[n]=h.changed.includes(n)?(h.results.some(r=>!r.ok&&r.module===n)?2:4):active.has(n)?1:0
+  type[n]=h.impact.changes[n]==='deleted'?2:h.changed.includes(n)?(h.results.some(r=>!r.ok&&r.module===n)?2:4):active.has(n)?1:0
   if(n===focus&&!h.changed.includes(n))type[n]=3
  })
  // Fit the orbit at the default zoom while leaving manual zoom unconstrained.
@@ -311,7 +503,7 @@ function draw(h,focus){
   pos[n][1]=H/2+(pos[n][1]-H/2)*fit
  }
  let floor='',links='',nodes='',stars=''
- if(!flat){
+ if(!flat&&!compact){
   for(let k=-16;k<=16;k++){
    for(const cross of [1,-1]){
     const pt=v=>project(k*62+v*cross,-127,v).slice(0,2).join(',')
@@ -324,27 +516,35 @@ function draw(h,focus){
   }
  }
  for(const n of names)for(const target of h.edges[n]){
-  const [x,y]=pos[n],[u,v]=pos[target],bright=active.has(n)&&active.has(target)
-  const connected=dist.has(target)&&dist.get(n)===dist.get(target)+1
-  const transit=connected?replay-dist.get(target):-1
-  const color=bright?(type[target]===2?'#fa8d9a':'#ad8aff'):'#628bd6'
+  const [x,y]=pos[n],[u,v]=pos[target],key=edgeKey(n,target)
+  const removed=h.removed.has(key),added=h.added.has(key)
+  const connected=frame?.trace.parents[n]?.includes(target)
+  const transit=connected?progress-dist[target]:-1
+  const supporting=h.impact.before.parents[n]?.includes(target)||h.impact.after.parents[n]?.includes(target)
+  const bright=pathFocus?pathFocus.links.has(key):trace?connected:supporting
+  const color=pathFocus&&bright?'#70d9ff':removed?'#ff998c':added?'#5aebc6':bright?(type[target]===2?'#fa8d9a':'#ad8aff'):'#628bd6'
   const skip=Math.abs(points[n][0]-points[target][0])>W*.49
   const bend=skip&&!tiny?H*.54*Math.cos(yaw):0
   const drop=packages?Math.max(8-Math.min(y,v),Math.min(H-8-Math.max(y,v),bend)):bend
   const a=x+(u-x)*.35,b=y+drop,c=u-(u-x)*.35,d=v+drop
   const line=`M${x} ${y} C${a} ${b} ${c} ${d} ${u} ${v}`
   const mx=(x+3*a+3*c+u)/8,my=(y+3*b+3*d+v)/8,angle=Math.atan2(v+d-b-y,u+c-a-x)*180/Math.PI
-  links+=`<g fill="none" stroke="${color}" opacity="${trace&&(!connected||transit<0)?.2:bright?1:.77}"><path d="${line}" stroke-width="${bright?10:6}" opacity=".09"/><path d="${line}" stroke-width="${bright?2.4:1.45}"/>
-  ${bright&&!flat&&!trace?`<path d="${line}" stroke="#fff" stroke-width="2.3" stroke-dasharray="7 98" stroke-linecap="round" class="flow"/>`:''}
-  <path d="M-5 -5 1 0 -5 5" transform="translate(${mx} ${my}) rotate(${angle+(trace&&connected?180:0)})" stroke-width="2.8" stroke-linecap="round"/>${trace&&transit>=0&&transit<=1?packet(x,y,a,b,c,d,u,v,ease(transit),color):''}</g>`
+  links+=`<g fill="none" stroke="${color}" data-edge="${e(key)}" data-change="${removed?'removed':added?'added':'retained'}" opacity="${pathFocus&&!bright?.11:trace&&(!connected||transit<0)?.16:bright?1:.77}"><path d="${line}" stroke-width="${bright?10:6}" opacity=".09"/><path d="${line}" pathLength="1" stroke-dasharray="${removed?'.035 .025':'none'}" stroke-width="${bright?2.4:1.45}"/>
+  ${added?`<text x="${mx+6}" y="${my-8}" fill="#61dfb8" stroke="none" font-size="16">+</text>`:''}
+  ${bright&&!removed&&!flat&&!trace&&!compact&&!pathFocus&&h.impact.phases.length===1?`<path d="${line}" stroke="#fff" stroke-width="2.3" stroke-dasharray="7 98" stroke-linecap="round" class="flow"/>`:''}
+  <path d="M-5 -5 1 0 -5 5" transform="translate(${mx} ${my}) rotate(${angle+((trace&&connected)||(pathFocus&&bright)?180:0)})" stroke-width="2.8" stroke-linecap="round"/>${trace&&!reduced&&!compact&&transit>=0&&transit<1?packet(x,y,a,b,c,d,u,v,ease(transit),color):''}</g>`
  }
- const labels=moduleLabels(h.edges,names),boxes=[]
+ const labels=h.labels,boxes=[]
  const ordered=names.slice().sort((a,b)=>pos[a][2]-pos[b][2])
  for(const n of ordered){
   const [x,y,,scale]=pos[n],id=names.indexOf(n),t=type[n],col=themes[t][0],light=themes[t][1],picked=n===focus
-  const hop=dist.get(n),seen=!trace||hop!==undefined&&replay>=hop
-  const now=trace&&seen&&replay-hop<1
-  const pulse=now&&!reduced?Math.sin((replay-hop)*Math.PI):0
+  const kind=h.impact.changes[n],ghost=kind==='deleted'&&side==='compare'
+  const hop=dist[n],seen=!trace||replay>=frames.length&&active.has(n)||hop!==undefined&&progress>=hop
+  const deps=[h.impact.before.distance[n],h.impact.after.distance[n]].filter(Number.isFinite)
+  const nearest=side==='compare'?Math.min(...deps):h.impact[side].distance[n]
+  const badge=kind!=='unchanged'?kind.toUpperCase():nearest===1?'DIRECT':nearest>1&&isFinite(nearest)?'INDIRECT':''
+  const now=trace&&seen&&progress-hop<1
+  const pulse=now&&!reduced?Math.sin((progress-hop)*Math.PI):0
   const s=(1+.1*pulse)*(1-.115*cut)*Math.max(.72,Math.min(1.42,scale))*(picked?1.16:1)*(tiny?1.03:1)
   const a=camera+.11+cut*.36
   const corners=[0,1,2,3].map(i=>[Math.cos(a+i*Math.PI/2)*39,Math.sin(a+i*Math.PI/2)*39])
@@ -366,11 +566,13 @@ function draw(h,focus){
    dy=[offset,-offset-12,offset+38,-offset-50].find(v=>y+v>16&&y+v<H-16&&fits(v))
    if(dy!==undefined)boxes.push({x,y:y+dy,w})
   }
-  nodes+=`<g transform="translate(${x} ${y})" opacity="${seen?1:.32}" class="node" tabindex="0" role="button" aria-label="${e(n)}" onkeydown="if(event.key==='Enter')inspect(${id})" onclick="inspect(${id})"><title>${e(n)}</title>
+  nodes+=`<g transform="translate(${x} ${y})" opacity="${pathFocus&&!pathFocus.nodes.includes(n)?.18:seen?1:.32}" data-kind="${kind}" class="node"  tabindex="0" role="button" aria-label="${e(n)}" aria-description="${badge||'Unchanged'}" onkeydown="if(event.key==='Enter')inspect(${id})" onclick="inspect(${id})"><title>${e(n)}</title>
   <g transform="scale(${s})">
+  ${ghost?'<circle r="46" fill="none" stroke="#ffa69d" stroke-dasharray="4 5" stroke-width="2"/>':''}
+  <g opacity="${ghost?.46:1}">
   ${now?`<ellipse rx="${51+18*pulse}" ry="${27+11*pulse}" cy="16" stroke="#c7f7ff" fill="none" stroke-width="2.2"/>`:''}
   <circle class="halo" r="${picked?100:78}" fill="url(#a${t})" opacity="${picked?.88:.5}"/>
-  ${flat?`<circle r="30" stroke="${col}" stroke-width="2.5" fill="#132440"/><circle r="13" fill="${col}"/>`:`
+  ${flat||compact&&!cut?`<circle r="30" stroke="${col}" stroke-width="2.5" fill="#132440"/><circle r="13" fill="${col}"/>`:`
   <ellipse cy="${round(44*ct)}" rx="70" ry="${round(55*st)}" fill="url(#a${t})"/>
   ${picked?`<ellipse cy="${round(37*ct)}" rx="62" ry="${round(62*st)}" fill="none" stroke="${col}" opacity=".5" stroke-dasharray="4 5"/>`:''}
   ${block(-24,-29,true)}
@@ -381,11 +583,11 @@ function draw(h,focus){
   ${block(29+13*cut,-12+47*cut)}
   <g transform="translate(0 ${-13*cut*ct})">
   <circle cx="${vertex(1,29).split(',')[0]}" cy="${vertex(1,29).split(',')[1]}" r="2" fill="white"/></g></g>
-  `}</g>
+  `}</g></g>
   <g ${dy===undefined?'visibility="hidden"':''} transform="translate(0 ${dy??offset}) scale(${factor})">
   <rect x="${-w/2}" y="-14" width="${w}" height="28" fill="#0b1426" rx="7" stroke="${col}" stroke-opacity="${picked?.96:.32}"/>
   <text text-anchor="middle" y="5" font-size="15" font-weight="bold" fill="${picked?light:'#e0eaff'}">${e(label)}</text></g>
-  ${h.changed.includes(n)?`<text y="${-Math.round(s*(56+12*cut))}" text-anchor="middle" fill="${light}" font-size="12" letter-spacing="1.8">CHANGED</text>`:''}
+  ${badge?`<text y="${-Math.round(s*(56+12*cut))}" text-anchor="middle" fill="${light}" font-size="12" letter-spacing="1.8">${badge}</text>`:''}
   </g>`
  }
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="monospace" tabindex="0" aria-label="Module graph. Drag to rotate, use plus and minus to zoom." onpointerdown="startDrag(event)" onpointermove="moveDrag(event)" onpointerup="stopDrag(event)" onpointercancel="stopDrag(event)" onkeydown="keys(event)" onwheel="wheel(event)">
@@ -398,18 +600,20 @@ function draw(h,focus){
 function paint(){
  const world=$('world')
  if(!world||tab!==0)return
- const markup=draw(run(),focusFile||run().results[selected]?.module)
+ const markup=draw(scene,focusFile||run().results[selected]?.module)
  world.innerHTML=markup.split('<g id="world">')[1].split('</g></svg>').slice(0,-1).join('</g></svg>')
 }
 function orbit(){
+ if(reduced)return
  clearTrace();spinning=!spinning
  if(spinning)flat=false
  render()
  if(spinning)schedule()
 }
-function resetView(){clearTrace();opened=false;split=0;yaw=0;tilt=.53;zoom=1;spinning=false;focusFile='';render()}
-function magnify(delta){zoom=Math.min(2.25,Math.max(.58,zoom+delta));paint()}
+function resetView(){clearSelection();opened=false;split=0;yaw=0;tilt=.53;zoom=1;spinning=false;focusFile='';render()}
+function magnify(delta){releaseCamera();zoom=Math.min(2.25,Math.max(.58,zoom+delta));paint()}
 function startDrag(ev){
+ releaseCamera()
  suppress=false
  if(flat||ev.button!==0)return
  drag={x:ev.clientX,y:ev.clientY,yaw,tilt}
@@ -427,6 +631,7 @@ function moveDrag(ev){
 }
 function stopDrag(){if(drag&&suppress){render();setTimeout(()=>suppress=false,25)}drag=null}
 function keys(ev){
+ releaseCamera()
  const k=ev.key
  if(!['+','=','-','0','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return
  ev.preventDefault()
@@ -437,10 +642,10 @@ function keys(ev){
 function wheel(ev){if(ev.ctrlKey||ev.metaKey)return;ev.preventDefault();magnify(ev.deltaY<0?.075:-.075)}
 function inspect(i){
  if(suppress)return
- clearTrace();focusFile=fileList[i];spinning=false
+ clearSelection();focusFile=fileList[i]
  const j=run().results.findIndex(r=>r.module===focusFile)
  if(j!==-1)selected=j
- render()
+ render();centerSelection()
 }
 function importDetails(h,path){
  const records=h.imports.filter(r=>r.source===path)
@@ -452,13 +657,14 @@ function importDetails(h,path){
 function graph(h,f){
  const tool=(label,action,symbol,on=false)=>`<button class="${on?'on':''}" title="${label}" aria-label="${label}" onclick="${action}">${glyph(symbol,16)}</button>`
  const legend=(t,name)=>`<span><i class="dot" style="color:${themes[t][0]}"></i>${name}</span>`
- const popup=focusFile?`<div class="popup"><div class="between"><b>${e(f)}</b><button aria-label="Dismiss" onclick="focusFile='';render()">${glyph('x',14)}</button></div><p>Imports &nbsp; ${e(h.edges[f].join(', ')||'None locally')}</p><p>Used by &nbsp; ${e(fileList.filter(n=>h.edges[n].includes(f)).join(', ')||'None locally')}</p>${importDetails(h,f)}</div>`:''
- return `<div class="between maphead"><div class="kicker">${fileList.length} MODULES &nbsp; / &nbsp; ${h.affected.length} AFFECTED</div>
+ const modes=idx?['before','after','compare'].map(s=>`<button class="${side===s?'on':''}" aria-pressed="${side===s}" onclick="switchSide('${s}')">${sideName[s]}</button>`).join(''):''
+ return `<div class="between maphead"><div class="kicker">${fileList.length} ${side==='compare'?'SHOWN':'MODULES'} · ${scene.affected.length} AFFECTED</div>
+ <div class="tools modes" aria-label="Map snapshot">${modes}</div>
  <div class="tools"><button class="switch ${!flat?'on':''}" onclick="flat=false;resetView()">3D</button><button class="switch ${flat?'on':''}" onclick="flat=true;resetView()">2D</button>
- ${tool(spinning?'Pause orbit':'Orbit map','orbit()',spinning?'pause':'play',spinning)}
+ ${reduced?'':tool(spinning?'Pause orbit':'Orbit map','orbit()',spinning?'pause':'play',spinning)}
  ${tool('Zoom out','magnify(-.14)','minus')}${tool('Zoom in','magnify(.14)','plus')}${tool('Reset camera','resetView()','reset')}
- </div></div><div class="scene">${draw(h,f)}${popup}</div>
- <div class="legend">${legend(h.results.some(r=>!r.ok&&h.changed.includes(r.module))?2:4,'Changed')}${legend(1,'Dependent')}${legend(0,'Unchanged')}<span class="grow"></span><small>${flat?'Select a module':'Drag to orbit · Scroll to zoom'}</small></div>${transport(h)}`
+ </div></div><div class="scene">${draw(scene,f)}</div>
+ <div class="legend">${legend(4,'Added')}<span>Modified</span>${legend(2,'Deleted')}${legend(3,'◎ Selected')}${legend(0,'Unchanged')}${legend(1,'Direct / indirect')}<span>┄ Removed link</span><span>+ New link</span></div>${transport(h)}`
 }
 function pane(h,c){
  const f=focusFile||c?.module
@@ -474,7 +680,7 @@ function pane(h,c){
  <p>External candidates · ${e(h.external.join(', ')||'None detected')}</p>
  <p class="muted">Static imports include conditional branches. Package installation and runtime behavior are unknown.</p>
  ${h.warnings.map(w=>'<p>'+e(w)+'</p>').join('')}
- ${fileList.map(n=>`<p><code>${e(n)} → ${e(h.edges[n].join(', ')||'—')}</code></p>${importDetails(h,n)}`).join('')}</div>`
+ ${Object.keys(h.edges).map(n=>`<p><code>${e(n)} → ${e(h.edges[n].join(', ')||'—')}</code></p>${importDetails(h,n)}`).join('')}</div>`
 }
 function icon(pass){
  return '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="'+(pass?'#61dfb8':'#ff837a')+'" stroke-width="1.65" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="'+(pass?'M6 10l3 3 5-6':'M7 7l6 6M13 7l-6 6')+'"/></svg>'
@@ -496,8 +702,8 @@ const countLabel=(n,label)=>n+' '+label+(n===1?'':'s')
 const edgeCount=h=>Object.values(h.edges).reduce((total,imports)=>total+imports.length,0)
 function structurePanel(h){
  return `<div class="section line">
- <h2>Structural Analysis</h2>
- <div class="stats"><div><small>Modules</small><strong>${fileList.length}</strong></div>${glyph('next')}<div><small>Local dependencies</small><strong>${edgeCount(h)}</strong></div></div>
+ <div class="between"><h2>Structural Analysis</h2><small>Current snapshot</small></div>
+ <div class="stats"><div><small>Modules</small><strong>${Object.keys(h.edges).length}</strong></div>${glyph('next')}<div><small>Local dependencies</small><strong>${edgeCount(h)}</strong></div></div>
  <small>Select a module to inspect its imports and direct dependents.</small></div>
  <div class="section"><h2>Import diagnostics</h2>
  <p class="muted">${countLabel(h.external.length,'external candidate')} · ${countLabel(h.warnings.length,'warning')}</p>
@@ -507,42 +713,63 @@ function structurePanel(h){
 }
 
 function render(){
+ const revisionFocus=document.activeElement?.closest?.('.track')
  const h=run(),r=h.results,c=r[selected],n=failures(h)
- const partial=h.imports.some(d=>d.category==='parse error')
+ const partial=h.impact.partial
  if(!c&&tab===2)tab=0
- fileList=Object.keys(h.edges)
- if(tab!==0){spinning=false;clearTrace();split=opened?1:0}
+ prepare(h)
+ if(tab!==0)clearSelection()
  const tabs=['Impact map','Changes','Data','Imports'].map((label,i)=>`<button class="${i===tab?'on':''}" ${i===2&&!c?'disabled title="Data requires valid checks.json"':''} onclick="tab=${i};render()">${glyph(['map','diff','table','imports'][i],16)}${label}</button>`).join('')
- const track=data.runs.map((s,i)=>`<button class="${idx===i?'on':''}" title="${e(s.title)}" onclick="choose(${i})">${s.results.length?icon(!failures(s)):glyph('map')}<span class="grow"><strong>${e(s.ref)}</strong><small>${!s.results.length?e(s.evidence)+' evidence':failures(s)?failures(s)+' failed':'All checks passed'}</small></span><span class="mono muted">${e(s.sha)}</span></button>`).join('')
+ const track=data.runs.map((s,i)=>`<button aria-current="${idx===i?'step':'false'}" class="${idx===i?'on':''}" title="${e(s.title)}" onclick="choose(${i})">${s.results.length?icon(!failures(s)):glyph('map')}<span class="grow"><strong>${e(s.ref)}</strong><small>${!s.results.length?e(s.evidence)+' evidence':failures(s)?failures(s)+' failed':'All checks passed'}</small><small class="counts">${summary(s)}</small></span><span class="mono muted">${e(s.sha)}</span></button>`).join('')
  $('project').textContent=data.name
  $('app').innerHTML=`
  <div class="title row"><h1>Impact explorer</h1><span class="tag ${!c?'structural':n?'fail':''}">${!c?'Structural Analysis':n?n+' FAILED':'ALL PASSED'}</span><div class="grow"></div><nav>${tabs}</nav></div>
- ${partial?'<p class="muted">Partial map · Some source files could not be parsed. See Imports for details.</p>':''}<div class="layout"><section class="mapbox panel">${pane(h,c)}</section>
+ ${partial?`<details class="warning"><summary>Partial map · ${countLabel(h.impact.warnings.length,'analysis warning')}</summary>${h.impact.warnings.map(w=>`<p>${e(w)}</p>`).join('')}</details>`:''}<div class="layout"><section class="mapbox panel">${pane(h,c)}</section>
  <aside class="panel">
- ${c?rulePanel(r,c,n):structurePanel(h)}</aside></div>
+ ${focusFile?inspector(h,focusFile):c?rulePanel(r,c,n):structurePanel(h)}</aside></div>
  <section class="panel hist"><div class="between"><h2>Revision history</h2><small class="wide">${e(h.title)}</small></div><div class="track">${track}</div></section>
  <footer>Invariant 0.4 &nbsp; · &nbsp; Offline snapshot &nbsp; · &nbsp; Replay follows potential impact through static imports.</footer>`
+ if(document.querySelector){
+  const active=document.querySelector('.track .on')
+  if(revisionFocus&&active)active.focus({preventScroll:true})
+  if(active)active.parentNode.scrollLeft=active.offsetLeft-active.parentNode.offsetLeft-(active.parentNode.clientWidth-active.offsetWidth)/2
+  if(entering&&!reduced&&fileList.length<=60){
+   active?.animate([{boxShadow:'inset 0 -3px #91baff00'},{boxShadow:'inset 0 -2px #91baff'}],{duration:260})
+   document.querySelectorAll('.node:not([data-kind=unchanged]),[data-change=removed]').forEach(n=>n.animate([{filter:'brightness(1.65)',opacity:.2},{filter:'brightness(1)',opacity:1}],{duration:360}))
+   document.querySelectorAll('[data-change=added] path:nth-child(2)').forEach(n=>n.animate([{strokeDasharray:'0 1'},{strokeDasharray:'1 0'}],{duration:400}))
+  }
+ }
 }
 if(typeof window!=='undefined')window.addEventListener('resize',()=>{if(tab===0)render()})
 
 function download(){
+ try{
+  saveMarkdown()
+  $('notice').textContent='Markdown download requested'
+  setTimeout(()=>$('notice').textContent='',2600)
+ }catch(err){$('notice').textContent='Download failed · '+err.message}
+}
+function saveMarkdown(){
  const h=run(), a=document.createElement('a')
  const safe=v=>String(v).replace(/[\r\n]/g,' ').replace(/[\\`*_[\]<>#|&]/g,'\\$&')
  const list=items=>items.map(safe).join(', ')||'None'
  const md=['# '+safe(data.name)+' · '+safe(h.ref),'Revision '+h.sha,
-  'Changed modules — '+list(h.changed),'Potential impact — '+list(h.affected),
+  'Current modules — '+Object.keys(h.edges).length,'Changed modules — '+list(h.changed),'Potential impact — '+list(h.affected),
+  ...historyText(h,safe),
   'Import root — '+safe(h.source_root),
   ...h.imports.map(r=>'- '+safe(r.source)+':'+r.line+' · '+r.category+' · '+safe(r.statement)+' → '+safe(r.target)),
   'External candidates — '+list(h.external),'Import warnings — '+list(h.warnings),
   ...(h.results.length?h.results.map(c=>'## '+safe(c.name)+' — '+(c.ok?'PASS':'FAIL')+'\n\n'+safe(c.module)+' · '+c.rule+' · expected '+c.expected+', actual '+c.actual+'\n\n'+c.notes.map(safe).join('\n')):
    ['## Structural Analysis','Business evidence — '+h.evidence+' · '+safe(h.reason),
-    countLabel(fileList.length,'module')+' · '+edgeCount(h)+(edgeCount(h)===1?' local dependency':' local dependencies'),
+    countLabel(Object.keys(h.edges).length,'module')+' · '+edgeCount(h)+(edgeCount(h)===1?' local dependency':' local dependencies'),
     ...Object.entries(h.edges).map(([name,imports])=>'- '+safe(name)+' → '+list(imports))])
  ].join('\n\n')
  a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='invariant-'+h.sha+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
+reduced=!!preference?.matches
+if(document.documentElement)document.documentElement.dataset.still=reduced?'yes':'no'
 choose(idx)
-if(typeof window!=='undefined'&&!reduced){
+if(typeof window!=='undefined'&&!reduced&&fileList.length<=60){
  document.querySelectorAll('.node').forEach((node,i)=>{
   node.animate([{opacity:0},{opacity:1}],{duration:540,delay:i*75,fill:'backwards'})
  })

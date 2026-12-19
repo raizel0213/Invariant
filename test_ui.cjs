@@ -9,7 +9,7 @@ const ctx = vm.createContext({
 });
 vm.runInContext(code,ctx);
 assert.match(app.innerHTML,/Unexpected · SKU-07, SKU-08, SKU-10/);
-assert.match(app.innerHTML,/CHANGED/);
+assert.match(app.innerHTML,/MODIFIED/);
 assert.match(app.innerHTML,/SKU-10/);
 vm.runInContext('pick(1);tab=2;render()',ctx);
 assert.match(app.innerHTML,/Inventory value/);
@@ -105,12 +105,11 @@ execute("tab=3;render()")
 assert.match(app.innerHTML,/stdlib/)
 execute("download()")
 contents.text().then(s=>assert.match(s,/inventory.py:2/))
-execute(`Object.assign(run(),{edges:{'east/verylongpackage/service.py':[],'west/verylongpackage/service.py':[]},results:[],imports:[]});tab=0;choose(1)`)
-const labels=[...app.innerHTML.matchAll(/font-weight="bold" fill="[^"]+">([^<]+)<\/text>/g)].map(m=>m[1])
+const labels=execute("[...moduleLabels({},['east/verylongpackage/service.py','west/verylongpackage/service.py']).values()]")
 assert.equal(new Set(labels).size,2)
 console.log('Import provenance and distinct package labels passed')
 
-execute("choose(2)")
+execute("tab=0;choose(2)")
 assert.equal(execute("run().impact.after.distance['capture.py']"),3)
 execute("inspect(fileList.indexOf('capture.py'))")
 assert.match(app.innerHTML,/Focus path/)
@@ -121,3 +120,30 @@ execute("choose(2);setMotion('off');toggleReplay()")
 assert.equal(execute('playing'),false)
 assert.equal(execute('replay'),4)
 console.log('Historical stages, path inspection and motion-off passed')
+
+// A removed import may be traversed only during the previous phase.
+execute(`setMotion('full')
+const source=data.runs[2], deleted='filters.py'
+const remaining=Object.fromEntries(Object.entries(source.edges)
+ .filter(([n])=>n!==deleted).map(([n,deps])=>[n,deps.filter(d=>d!==deleted)]))
+data.runs.push({...source,ref:'deleted',edges:remaining,results:[],imports:[],impact:{
+ ...source.impact,changes:{...source.impact.changes,[deleted]:'deleted'},
+ relations:{removed:[['inventory.py',deleted]],added:[],retained:[]},
+ after:{stages:[],parents:{},distance:{}},phases:['before']
+}})
+choose(4)`)
+// Use an adjacent previous snapshot with the original graph.
+assert.equal(execute("fileList.length"),7)
+assert.equal(execute("frames.length"),4)
+execute("inspect(fileList.indexOf('filters.py'))")
+assert.match(app.innerHTML,/Historical module/)
+execute("inspect(fileList.indexOf('capture.py'));focusPath('before')")
+assert.equal(execute("pathFocus.nodes.join(',')"),'filters.py,inventory.py,summary.py,capture.py')
+execute("switchSide('after')")
+assert.equal(execute("fileList.includes('filters.py')||frames.length>0"),false)
+execute("switchSide('before');toggleReplay();scrub(.5)")
+assert.match(world.innerHTML,/data-change="removed"/)
+assert.match(world.innerHTML,/r="23"/)
+execute("choose(0);paint()")
+assert.doesNotMatch(world.innerHTML,/r="23"/)
+console.log('Deleted module, snapshot filters and canceled replay passed')
