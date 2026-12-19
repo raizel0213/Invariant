@@ -99,7 +99,10 @@
       "actual": [
         "SKU-01",
         "SKU-02",
-        "SKU-03"
+        "SKU-03",
+        "SKU-07",
+        "SKU-08",
+        "SKU-10"
       ],
       "module": "filters.py"
     },
