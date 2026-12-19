@@ -1,6 +1,6 @@
-# Historical report contract · version 3
+# Historical report contract · version 4
 
-The HTML embeds one JSON payload with report_version, name, initial and ordered runs. The renderer rejects a mismatched report version. This version belongs to the report, independent of checks.json. No change to M1 evidence or strict exit policy.
+The HTML embeds one JSON payload with report_version, name, initial and ordered runs. The renderer rejects a mismatched report version. This version belongs to the report, independent of checks.json. M4 preserves the v3 impact fields and adds evidence, meta, reason, evaluated, per-result id and status, transitions and missing_required. See [the v1 evidence contract](EVIDENCE.md) and [CI policy](CI.md).
 
 ## Inputs and identity
 

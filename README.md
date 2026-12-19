@@ -2,14 +2,15 @@
 Trace a failed business rule from recorded rows to a Python source change and its potential dependents. Offline, no API keys, no package installation.
 
 ## Try it
-Open Invariant.html from the release ZIP in a browser with JavaScript enabled. Choose demo-broken. Tea replenishment expects three items and receives six. Inspect inputs for the full row set. Drag the 3D scene to rotate, play to orbit, scroll to zoom or switch to 2D. Select Changes to see the dropped group constraint. Switch to demo-fixed to check recovery. Export report downloads Markdown for the selected revision.
+Open Invariant.html from the release ZIP in a browser with JavaScript enabled. Choose demo-broken. Tea replenishment expects three items and receives six. Inspect inputs for the full row set. Drag the 3D scene to rotate, play to orbit, scroll to zoom or switch to 2D. Select Changes to see the dropped group constraint. Switch to demo-fixed to compare the recorded results. These original tags are Legacy unverified. Export report downloads Markdown for the selected revision.
 
 ## Restore the project
 From the extracted release folder, restore the Git history and the three annotated scenarios using the bundle. If you already cloned the repository with tags, skip the clone and cd commands.
 
     git clone Invariant.bundle invariant-dev
     cd invariant-dev
-    python3 invariant.py --strict
+    python3 invariant.py
+    python3 demo_evidence.py
     python3 -m unittest -v
 
 Python 3.11+ and Git are required for history. The optional dashboard test uses Node 20+ after report generation. Run node test_ui.cjs. Push tags along with the branch when moving to a remote. The GitHub Actions workflow expects demo-base, demo-broken and demo-fixed.
@@ -29,21 +30,34 @@ Open review.html offline with JavaScript enabled. Structural Analysis shows modu
 ## Compare revisions or add observations
 
     python3 invariant.py /path/to/project --refs HEAD~1 HEAD working -o history.html
-    python3 invariant.py sample --strict -o current.html
+    python3 invariant.py /path/to/project --strict -o current.html
 
 For history, use a local Git repository and supply revisions oldest first. Adjacent snapshots are compared even if only some have checks.json. Skipped commits cannot be attributed. Place a trusted checks.json in the selected source directory for each snapshot where business checks are wanted. See the capture contract below. Rebuild after adding it.
 
 | Condition | Normal exit | With --strict |
 |---|---|---|
-| Final capture missing | 0 | 2 |
-| Final recorded checks pass | 0 | 0 |
-| Final recorded checks fail | 0 | 1 |
-| Any invalid capture or fatal source, revision or output error | 2 | 2 |
+| Verified pass at final snapshot | 0 | 0 |
+| Verified failure at final snapshot | 0 | 1 |
+| Final Missing, Stale or Legacy unverified | 0 | 2 |
+| Final missing an earlier matched ID | 0 | 2 |
+| Invalid evidence anywhere or operational error | 2 | 2 |
 
-An invalid capture takes precedence. For missing or invalid evidence, a successful source scan still writes a structural report and explains the status. Correct malformed JSON or rule fields before relying on recorded checks. Fatal errors such as an empty source directory prevent a new report. Check the command result before opening an older file. Existing 0.4 captures keep their original evaluation policy. Source freshness is not verified.
+Exit 2 overrides 1. Strict verification uses the last supplied snapshot. Earlier failures can be followed by a successful gate. See [CI usage](docs/CI.md). Keep output outside the inspected project. Review diagnostics even when a report was written.
+
+## Evidence inspector and verified demo
+
+Run **python3 demo_evidence.py** from Invariant. Open Invariant-Evidence-Intelligence.html. This builds five local synthetic revisions in a disposable directory using fresh observations from the trusted Roastery fixture. No inspected project is executed. The original tags remain unversioned and now return strict code 2.
+
+Start with baseline. Choose regression to see the three unexpected IDs. Expand Compare observations for the prior value. Select stale and expand Evidence inspector for the captured and analyzed digests and changed paths. Recheck confirms the failure with fresh data. Recovery restores the category condition. The recheck makes the recovery comparison adjacent. The report does not infer a transition across the stale gap.
 
 ## Capture contract
-Use sample/checks.json as a template. Your own trusted test suite exports rows and checks from one observation window. Each check needs a name, a module path relative to the source directory and a rule. Record observed outputs separately from expected logic. The analyzer never imports your application. Only run your own trusted capture code.
+
+Export fresh rows and checks with stable IDs from a trusted producer. Use a fixed source snapshot through collection and packaging. Archive any existing checks.json first. The helper creates a new file and refuses replacement.
+
+    python3 capture_evidence.py /path/to/project /path/to/fresh.json --producer "Inventory test export" --capture-id batch-42
+    python3 invariant.py /path/to/project --strict -o review.html
+
+See the [v1 contract and complete example](docs/EVIDENCE.md) for inputs and the trust boundary. Matching source bytes cannot establish the truth of external observations. Never stamp old data as fresh. A check module is a declared association.
 
 - filter compares actual (a list of string IDs) against rows matching every key in where and optionally below (two numeric field names in strict less-than order). IDs must be unique. Order is ignored, duplicates matter.
 - sum multiplies the numeric fields listed in fields per row and compares their sum with actual. Prefer integer minor units for money. No rounding policy is inferred.
