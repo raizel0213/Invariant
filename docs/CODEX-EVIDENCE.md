@@ -83,3 +83,45 @@ Implementation fcd433c isolates optional capture errors after source analysis. M
 **Browser evidence** — Temporary Playwright script ../work/m1/browser.py used installed headless Chromium 156.0.8078.79 with networking disabled. Direct file navigation returned ERR_BLOCKED_BY_ADMINISTRATOR. Loaded the actual generated markup with set_content instead. Reusing a document retained script bindings, so each load now starts on a blank page. The final before and after runs returned 0. Reduced-motion 1366×768 PNGs for all three demo revisions were byte-identical. Confirmed the four-node map, disabled Data and baseline replay, module popup, Imports, 2D/3D, explosion, zoom, reset, Markdown download contents, 390-pixel width without horizontal overflow, invalid status and historical replay start/pause. No page errors or HTTP requests observed in the final run.
 
 **Limits** — The independent fixture is synthetic. No upstream applications were executed. Direct file opening, physical target hardware, remote CI, large-scale performance and full release qualification remain unverified. The chat output directory was unavailable. A byte-matched report copy is in /workspace/shared/downloads/Invariant-Structural.html. No dependencies installed, remote publication, CI changes, tag changes or later milestones. Documentation commit reference can be resolved with git log -1 -S '## E03' -- docs/CODEX-EVIDENCE.md.
+
+## E04 · Phase 3 · M2 only
+
+**Request summary** — Investigate and test package-aware resolution before implementing it. Keep inspection static, expose import provenance, measure deterministic fixtures, verify the approved interface and generate a standalone nested-project example. Model variant and effort unknown. Starting commit 244a3a6, clean main and original scenario tags.
+
+**Investigation** — Read AGENTS.md, the Phase 2 plans, M1 implementation and ledger. Baseline python3 -m unittest -q passed 17 tests. python3 invariant.py and node test_ui.cjs returned 0. A direct graph probe showed that aliased absolute imports, conditional imports and flat cycles worked. A sibling reference produced “relative import skipped”. The src/shop/core.py probe treated shop as external and import shop.missing misclassified a known local root. Dynamic calls produced no diagnostics. Proposed stable project paths, a separate import index, conservative ambiguity handling and site-level inspection before implementation. The accepted design is detailed in [design.md](design.md).
+
+**Red tests** — a6ec9ef. python3 -m unittest -v test_resolver exited 1. Selected original lines follow. Counts include subtests. The absolute and alias control passed.
+
+```text
+test_absolute_alias_and_symbols (test_resolver.ResolverTests.test_absolute_alias_and_symbols) ... ok
+test_collision (test_resolver.ResolverTests.test_collision) ... FAIL
+test_git_disk_parity_encoding_and_symlinks (test_resolver.ResolverTests.test_git_disk_parity_encoding_and_symlinks) ... ERROR
+test_provenance_and_conditional (test_resolver.ResolverTests.test_provenance_and_conditional) ... ERROR
+Ran 9 tests in 0.167s
+FAILED (failures=12, errors=2)
+```
+
+node test_ui.cjs exited 1 with “The input did not match the regular expression /inventory.py:2/”. During resolver work, an additional test showed a local namespace directory classified as an external candidate. Added an unsupported namespace category. Temporary logs were stored under ../work/m2.
+
+**Implementation** — 95fbc58 added the resolver, encoding-aware Git and working-tree reads, tests and partial results. cc782e4 added import details, Markdown provenance and package labels. Visual review found an edge leaving the nested map and hard-to-read numbered initializer labels. Bounded the package curve and abbreviated initializer names. The ledger update is located by git log -1 -S '## E04' -- docs/CODEX-EVIDENCE.md.
+
+### Verification
+
+- python3 -m unittest -v returned 0 with 28 tests, including 11 resolver methods. The Git and disk fixture compared exact edges, diagnostic records, exclusions, Latin-1 and source bytes. Invalid syntax and an unknown encoding retained the valid subgraph with exit 2.
+- python3 invariant.py, node test_ui.cjs and python3 invariant.py --strict returned 0. The Node VM checked original controls, empty selections, export, import locations, categories and distinct long-path labels. Individual strict runs with sample --refs demo-base, demo-broken and demo-fixed returned 0, 1 and 0 respectively.
+- The four-module M1 dispatch fixture returned 0 normally and 2 under --strict. Malformed checks.json returned 2. python3 invariant.py . --refs ae789700 9e139690 -o ../work/m1/history.html returned 0.
+- python3 invariant.py ../work/m2/ParcelDesk --source-root src -o ../work/m2/explicit.html returned 0. cmp confirmed an identical auto-root report. The synthetic fixture has eight modules and five hand-specified edges. Checkout uses orders.model and orders.service. Service uses orders.model and shipping.quote. Quote uses shipping.model. The standalone HTML copy at /workspace/shared/downloads/ParcelDesk.html matched the generated artifact.
+- python3 ../work/m2/browser.py m2 returned 0 using installed Playwright and Chromium 156.0.8078.79 with networking disabled. Real browser checks covered eight visible nonintersecting label boxes at 1366×768 and 390×844, a relative site in the popup, Imports, a downloaded Markdown file with orders/service.py:2, structural controls, invalid capture, zoom, reset, explosion, 2D and historical replay. The original three reduced-motion screenshots were byte-identical to the M1 references. No page errors or HTTP requests observed. Used set_content because direct file navigation was blocked in M1. Direct file opening was not independently verified.
+
+### Cloud measurements
+
+Temporary driver python3 ../work/m2/measure.py, Debian 13 x86_64, AMD EPYC 7763 as reported by the VM, Python 3.12.14. Five fresh processes per size. perf_counter timed invariant.main() including working-tree analysis and report writing after importing Invariant. The maximum Linux resource.getrusage(RUSAGE_SELF).ru_maxrss includes interpreter memory. No browser or Git history was included. Each size uses one empty src/pkg initializer and N−1 numbered files, each importing json and up to two preceding siblings. The independent oracle checked exact edges on every run. SHA-256 matched across repeated HTML generations and input-file inventories were unchanged.
+
+| Modules | Edges | Median ms | HTML bytes | Maximum RSS KiB |
+|---:|---:|---:|---:|---:|
+| 10 | 15 | 8.97 | 92702 | 13184 |
+| 50 | 95 | 24.43 | 112742 | 13952 |
+| 100 | 195 | 25.93 | 137793 | 14764 |
+| 250 | 495 | 87.75 | 212943 | 16340 |
+
+These synthetic measurements do not establish target laptop performance or upstream repository compatibility. No inspected application was executed. No package installation, CI changes, remote publishing or work on M3–M5.
