@@ -1,4 +1,5 @@
 """Build an offline report without importing project code."""
+import base64
 import argparse
 import ast
 from collections import Counter
@@ -172,7 +173,14 @@ def main():
     out = Path(args.o)
     if out.suffix.lower() != '.html' or out.is_symlink():
         raise ValueError('choose an HTML output path')
-    out.write_text((HOME/'view.html.in').read_text(encoding='utf8').replace('/*DATA*/',"JSON.parse("+json.dumps(payload)+")"), encoding='utf8')
+    template = (HOME/'view.html.in').read_text(encoding='utf8')
+    css = []
+    for weight in (400, 700):
+        font = base64.b64encode((HOME/f'fonts/Inter-{weight}.woff').read_bytes()).decode()
+        css.append(f'@font-face{{font-family:Inter;font-weight:{weight};src:url(data:font/woff;base64,{font}) format("woff")}}')
+    license_text = (HOME/'fonts/OFL.txt').read_text(encoding='utf8')
+    template = template.replace('<style>', '<style>\n/*' + license_text + '*/\n' + '\n'.join(css))
+    out.write_text(template.replace('/*DATA*/', "JSON.parse("+json.dumps(payload)+")"), encoding='utf8')
     for h in history:
         failed = sum(not c['ok'] for c in h['results'])
         print(h['ref'], len(h['edges']), 'modules,', failed, 'failed checks')

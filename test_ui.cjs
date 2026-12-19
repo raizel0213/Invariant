@@ -19,3 +19,30 @@ for(const action of ['tab=1;render()', 'tab=2;render()', 'tab=3;render()', 'tab=
 assert.doesNotMatch(app.innerHTML,/Unexpected ·/);
 assert.match(app.innerHTML,/All checks passed/);
 contents.text().then(s=>{assert.match(s,/Tea replenishment — PASS/); console.log('Dashboard logic and export passed')});
+
+// Exercise the same camera math and state transitions used in the offline file.
+const world = {};
+ctx.document.getElementById = id => id==='world'? world : app;
+const execute=source=>vm.runInContext(source,ctx);
+execute('choose(1);paint()');
+const home=world.innerHTML;
+assert.equal(home.match(/class="node"/g).length,7);
+execute('yaw=.41;tilt=.7;paint()');
+assert.notEqual(world.innerHTML,home);
+assert.doesNotMatch(world.innerHTML,/NaN|Infinity/);
+execute('magnify(10)');
+assert.equal(execute('zoom'),2.25);
+execute('resetView();paint()');
+assert.equal(world.innerHTML,home);
+execute('flat=true;resetView();paint()');
+assert.doesNotMatch(world.innerHTML,/polygon/);
+execute("flat=false;inspect(fileList.indexOf('filters.py'))");
+assert.match(app.innerHTML,/Used by &nbsp; inventory.py/);
+execute("window={innerWidth:390};resetView()");
+assert.match(app.innerHTML,/viewBox="0 0 600 720"/);
+for(let j=0;j<16;j++){
+ execute('yaw+=Math.PI/8;paint()');
+ assert.equal(world.innerHTML.match(/class="node"/g).length,7);
+ assert.doesNotMatch(world.innerHTML,/NaN|Infinity/);
+}
+console.log('Camera, module selection, flat mode and mobile projection passed');

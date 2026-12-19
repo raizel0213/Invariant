@@ -1,8 +1,8 @@
-# Invariant • 0.2
+# Invariant • 0.3
 Trace a failed business rule from recorded rows to a Python source change and its potential dependents. Offline, no API keys, no package installation.
 
 ## Try it
-Open Invariant.html from the release ZIP in a browser with JavaScript enabled. Choose demo-broken. Tea replenishment expects three items and receives six. Inspect inputs for the full row set. Select Changes to see the dropped group constraint. Switch to demo-fixed to check recovery. Export report downloads Markdown for the selected revision.
+Open Invariant.html from the release ZIP in a browser with JavaScript enabled. Choose demo-broken. Tea replenishment expects three items and receives six. Inspect inputs for the full row set. Drag the 3D scene to rotate, play to orbit, scroll to zoom or switch to 2D. Select Changes to see the dropped group constraint. Switch to demo-fixed to check recovery. Export report downloads Markdown for the selected revision.
 
 ## Restore the project
 From the extracted release folder, restore the Git history and the three annotated scenarios using the bundle. If you already cloned the repository with tags, skip the clone and cd commands.

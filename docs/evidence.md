@@ -18,3 +18,6 @@ The first command is expected to exit 1. The second exits 0 and opens the dashbo
 
 ## 0.2 — investigation view
 User feedback prompted a redesign. The impact map and rule evidence now share the main screen, with stable node ordering between revisions with unchanged imports. Rendered the generated SVG locally and revised the node order to remove a distracting crossover. Browser layout verification remains outstanding. Ran the unit suite and Node dashboard logic tests.
+
+## 0.3 — 3D impact explorer
+Implemented a perspective camera with depth ordering and projected faces, a manual 2D switch, optional orbit animation, module inspection and a compact layout. Included Inter subsets with the SIL Open Font License for offline use. Verified desktop and phone SVG output with librsvg. Extended the Node tests to check 16 camera views, zoom limits, reset, flat mode and inspection. No full browser validation in this environment.

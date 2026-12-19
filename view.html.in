@@ -1,125 +1,306 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Invariant / Trace</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invariant — Impact explorer</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0c11;--panel:#13141d;--border:#282934;--muted:#a1a2b7;--violet:#b3a1ff;--mint:#61dfb8;--rose:#ff837a}
+:root{color-scheme:dark;--ink:#f2f5ff;--mute:#97a6bf;--stroke:#273144;--mint:#4ae2ae;--red:#ff8177;--blue:#70d9ff;--glass:#101724;--purple:#af9aff}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 45% 0,#19162c,transparent 55%),var(--bg);color:#f5f4fc;font:14px/1.48 Inter,Arial,sans-serif;min-height:100vh}
-button,select{background:#1c1d29;border:1px solid #333341;border-radius:8px;color:inherit;font:inherit;font-size:13px;cursor:pointer;padding:9px 13px;display:inline-flex;align-items:center;justify-content:center;gap:9px}
-button:hover,select:hover{background:#323145;border-color:#655e8b}
-button:focus-visible,.node:focus-visible{outline:2px solid var(--violet)}
-main,.top{width:min(94%,1510px);margin:auto}
-header{border-bottom:1px solid var(--border);background:#0d0e15}
-.top,.row,nav,.legend{display:flex;align-items:center;gap:12px}
-.top{height:64px}.brand{font-size:22px;letter-spacing:-.9px}.sep{color:#444452;margin:0 6px}
-.sp{flex:1;min-width:0}.muted,small{color:var(--muted)}small{font-size:12px}
-.hero{margin:22px 0 18px;flex-wrap:wrap}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.25vw,38px);letter-spacing:-1px}
-h2{font-size:16px;letter-spacing:-.35px}h3{font-size:14px}
-code,pre,.mono,.tag{font:12px/1.55 'DejaVu Sans Mono',monospace}
-.primary{background:#beafff;color:#140f25;font-weight:bold;border-color:#cec1ff}
-.primary:hover{background:#d5cbff}
-.tag{padding:3px 8px;border-radius:5px;color:var(--mint);background:#14302e;font-size:11px}
-.failed{color:var(--rose);background:#381f28}.good{color:var(--mint)}.bad{color:var(--rose)}
-.panel{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--panel);min-width:0}
-.columns{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(320px,1fr);gap:16px}
-nav{padding:0 18px;gap:22px;border-bottom:1px solid var(--border);overflow:auto}
-nav button{border:none;border-bottom:2px solid transparent;padding:16px 0;border-radius:0;white-space:nowrap;background:none;color:var(--muted)}
-nav button:hover{background:none;color:white}
-nav button.on{color:#d1c6ff;border-color:#a58aff}
-.map{background:#10111a;overflow:auto;flex:1;display:grid;align-items:center;max-height:570px}
-.map>svg{width:100%;display:block}
-.node{cursor:pointer}.node:hover .tile{stroke:white;stroke-width:2.5px}
-.left{display:flex;flex-direction:column}
-.legend{font-size:12px;flex-wrap:wrap;gap:16px;padding:13px 18px;color:#b7b8c8;border-top:1px solid var(--border)}
-.legend b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
-.section{padding:16px 19px}.line{border-bottom:1px solid var(--border)}
-.rule{width:100%;border-radius:0;border:0;border-left:3px solid transparent;background:none;justify-content:flex-start;padding:11px 17px;font-size:14px;text-align:left}
-.rule.on{background:#242039;border-color:var(--violet)}
-.rule code{color:var(--muted);font-size:11px}
-.info{background:#10111a;border-top:1px solid var(--border);flex:1;overflow-wrap:anywhere}
-.stats{display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;gap:14px;margin:12px 0}
-.stats div{background:#1a1b27;border:1px solid var(--border);padding:8px 14px;border-radius:9px}
-.stats strong{display:block;font-size:26px;line-height:1.2}
-.kicker{letter-spacing:1.6px;font:600 10px monospace;color:var(--violet)}
-.info p{margin:6px 0 10px;color:#c9c8d8;font-size:13px}
-.link{border:0;padding:5px 0;background:none;color:var(--violet)}
-.link:hover{background:none;color:white}
-.history{margin-top:16px;padding:15px 20px 17px}
-.track{display:flex;overflow:auto;margin-top:14px;gap:9px}
-.track button{flex:1;text-align:left;padding:11px 14px;min-width:220px;justify-content:flex-start;background:#101119}
-.track button.on{background:#241f38;border-color:#9881ff}
-.track strong{display:block;font-size:14px;overflow-wrap:anywhere}
-.track small{display:block;margin-top:2px}
-footer{padding:18px 0;font-size:12px;color:var(--muted)}
-.scroll{overflow:auto;max-height:425px}table{width:100%;border-collapse:collapse;white-space:nowrap}
-th,td{padding:9px 14px;text-align:left;border-bottom:1px solid var(--border)}
-th{position:sticky;top:0;background:#242137;color:#d3c9ff}
-pre{background:#0b0c12;padding:16px;overflow:auto;border-radius:9px}
-.content{padding:22px;overflow:auto;max-height:500px;line-height:1.75;overflow-wrap:anywhere}
-.content h2,.content p,dialog p{margin-bottom:14px}
-dialog{background:#171822;border:1px solid #444257;border-radius:15px;max-width:min(520px,92vw);color:inherit;padding:24px}
-dialog::backdrop{background:#020309aa}
-dialog h2{margin-bottom:15px}dialog p{color:#c7c6d7}
-summary{color:var(--violet);cursor:pointer}
-@media(max-width:970px){.columns{grid-template-columns:1fr}.map>svg{min-width:650px}.hero .sp{min-width:55%}}
-@media(max-width:650px){.crumb,.sep,.wide,.rule code{display:none}.hero .sp{min-width:100%}nav{gap:14px;padding:0 10px}nav button{font-size:12px}.top{gap:7px}.brand{font-size:18px}.history{padding:13px}.top button{padding:8px}.legend{gap:8px}.hero{margin-top:14px}.track button{min-width:175px}.legend .sp{display:none}}
-</style>
-<header><div class="top">
-<svg width="31" height="32" viewBox="0 0 32 32" fill="none" stroke-linejoin="round" stroke-width="3.2"><path d="M2 22 13 4h6L8 22Z" stroke="#c2afff"/><path d="m12 27 11-18 8 14H20" stroke="#886bff"/></svg>
-<b class="brand">Invariant</b><span class="sep">/</span><span class="crumb muted">Regression explorer</span><div class="sp"></div>
-<button onclick="document.getElementById('help').showModal()">Guide</button>
-<button class="primary" onclick="download()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg> Export report</button></div></header>
-<main id="app"></main>
-<dialog id="help"><h2>Investigate a regression</h2><p>Choose a snapshot to compare recorded results against the rules. In the bundled Roastery example, start at demo-broken, inspect Tea replenishment, then select demo-fixed.</p><p>Arrows point from a Python module to its imports. Click a node to see its direct relationships. Impact follows imports backwards and includes changed files. This shows where to review, not proof of a cause.</p><p>Data shows the recorded inputs. A filter compares IDs including duplicates. Range and uniqueness count violations. Sum compares a captured total with a fresh calculation.</p><p>Use the Python CLI included in the release to analyze another project. This offline file displays a snapshot and does not read your disk.</p><button class="primary" onclick="help.close()">Close guide</button></dialog>
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 15% 0,#101a30,transparent 55%),#080d17;font:14px/1.45 Inter,Arial,sans-serif;min-height:100vh}
+h1,h2,h3,p{margin:0}h1{font-size:24px;letter-spacing:-.95px}h2{font-size:16px;letter-spacing:-.42px}h3{font-size:14px}
+button,select{cursor:pointer;font:inherit;font-size:13px;font-weight:500;color:inherit;display:inline-flex;gap:8px;align-items:center;justify-content:center;border:1px solid var(--stroke);background:#192233;border-radius:9px;padding:9px 13px;transition:background .18s,border-color .18s}
+button:hover,select:hover{background:#263752;border-color:#627da7}button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button:active{transform:translateY(1px)}
+header{background:#0a101bef;border-bottom:1px solid #202b3f}
+.bar,main{width:min(95%,1660px);margin:auto}
+.bar,.row,nav,.tools,.between,.tabs{display:flex;align-items:center;gap:12px}
+.bar{height:64px}.between{justify-content:space-between}.grow{flex:1;min-width:0}.brand{letter-spacing:-1px;font-size:22px;font-weight:bold}.split{height:23px;width:1px;background:#324058;margin:0 10px}
+.muted,small,.sub{color:var(--mute)}small{font-size:12px}
+code,pre,.mono{font:12px/1.6 'DejaVu Sans Mono',monospace}
+.primary{background:linear-gradient(135deg,#abebff,#6cdafa);color:#082136;font-weight:700;border-color:#b0eaff;box-shadow:0 3px 18px #45caff12}
+.primary:hover{background:#c3f4ff}
+.ghost,nav button,.link{border:0;background:transparent;color:#a5b3ca}
+.title{margin:19px 0 15px;flex-wrap:wrap}
+.tag,.kicker{font:600 10px/1.45 monospace;letter-spacing:1.4px}
+.tag{padding:4px 8px;border:1px solid #255147;color:var(--mint);border-radius:6px;background:#102c2a;letter-spacing:.7px}
+.tag.fail{background:#321e29;color:#ff998c;border-color:#62353d}
+nav{gap:3px;padding:4px;border:1px solid var(--stroke);background:#0a111e;border-radius:11px}
+nav button{padding:7px 12px;white-space:nowrap;border-radius:7px}
+nav button.on{background:#233450;color:#e5f5ff;box-shadow:inset 0 0 0 1px #354b6d}
+.panel{background:var(--glass);border:1px solid var(--stroke);border-radius:16px;min-width:0;overflow:hidden;box-shadow:0 10px 32px #0002}
+.layout{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(340px,1fr);gap:16px}
+.mapbox{display:flex;flex-direction:column;position:relative;background:#091121;isolation:isolate}
+.scene{flex:1;position:relative;min-height:394px;overflow:hidden}
+.scene>svg{position:absolute;inset:0;height:100%;width:100%;touch-action:none;cursor:grab;user-select:none}
+.scene>svg:active{cursor:grabbing}.node{cursor:pointer}.node:hover .halo{opacity:.54}
+.tools{gap:4px}.tools button{background:transparent;border:0;padding:6px;border-radius:6px;color:#a8b7ce}
+.tools button:hover,.tools button.on{background:#253452;color:#bceaff}
+.tools .switch{padding:5px 9px;font:bold 12px monospace}
+.maphead{padding:12px 16px 0;flex-wrap:wrap;gap:6px}.kicker{color:#8fa4c7}
+.legend{gap:17px;display:flex;align-items:center;font-size:12px;color:#a9b7ce;flex-wrap:wrap;padding:0 18px 14px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:100%;background:currentColor;box-shadow:0 0 9px currentColor;margin:0 7px 1px 2px}
+aside{display:flex;flex-direction:column}
+.section{padding:16px 18px}.line{border-bottom:1px solid var(--stroke)}
+.ring{width:35px;height:35px;display:grid;place-items:center;border-radius:50%}
+.ring b{display:grid;place-items:center;background:var(--glass);width:29px;height:29px;border-radius:50%;font-size:10px}
+.rule{width:100%;border-radius:0;background:transparent;border:0;border-left:3px solid transparent;padding:12px 16px;gap:10px;text-align:left;font-size:13px}
+.rule.on{border-color:var(--blue);background:linear-gradient(90deg,#20334a,#162133)}
+.rule.on.no{border-color:var(--red);background:linear-gradient(90deg,#382330,#201c2a)}
+.rule code{overflow-wrap:anywhere;max-width:40%;font-size:11px;color:var(--mute)}
+.info{border-top:1px solid var(--stroke);background:#0e1522;flex:1;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:1fr 18px 1fr;gap:12px;align-items:center;margin:12px 0}
+.stats strong{display:block;font-size:28px;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.stats>div{border:1px solid var(--stroke);background:#161f30;padding:9px 14px;border-radius:10px}
+.stats .wrong{background:#291d28;border-color:#52303b;color:var(--red)}
+.info p{font-size:13px;color:#c4cde0;margin-bottom:7px}
+.link{color:var(--blue);padding:5px 0}.link:hover{background:none;color:#eff}
+.hist{margin-top:16px;padding:14px 18px}
+.track{display:flex;margin-top:10px;overflow:auto;gap:11px}
+.track button{flex:1;text-align:left;justify-content:flex-start;min-width:196px;background:#0c1320;gap:12px;padding:10px 14px}
+.track button:hover{border-color:#697faa}
+.track button.on{background:linear-gradient(110deg,#1d3049,#172437);border-color:#608aba}
+.track small{display:block;margin-top:2px}.track strong{overflow-wrap:anywhere}
+footer{font-size:12px;color:var(--mute);padding:15px 0}
+.content{padding:22px;line-height:1.8;overflow:auto;max-height:555px;overflow-wrap:anywhere}
+.content h2,.content p,dialog p{margin-bottom:12px}
+pre{overflow:auto;background:#080e1a;padding:15px;border-radius:9px}
+.scroll{overflow:auto;max-height:365px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:8px;text-align:left;border-bottom:1px solid var(--stroke)}
+th{background:#1e2d45;position:sticky;top:0}
+summary{cursor:pointer;color:var(--blue)}
+dialog{padding:24px;background:#121b2b;color:inherit;border:1px solid #3c506d;border-radius:16px;width:min(510px,94vw);overflow-wrap:anywhere}
+dialog h2{margin-bottom:16px}dialog p{color:#c6d2e8}dialog::backdrop{background:#040712c9}
+.popup{position:absolute;left:12px;bottom:10px;max-width:calc(100% - 24px);padding:13px 16px;border-radius:12px;background:#111e32f7;border:1px solid #405775;overflow-wrap:anywhere;font-size:13px}
+.popup p{margin-top:6px;color:#c0cde2}.popup button{padding:4px}
+@keyframes flow{to{stroke-dashoffset:-105}}
+.flow{animation:flow 3s linear infinite}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}button{transition:none}}
+@media(max-height:810px) and (min-width:970px){.bar{height:54px}.title{margin:12px 0}.scene{min-height:324px}.rule{padding:10px 14px}.section{padding:12px 16px}.stats{margin:8px 0}.hist{padding:10px 16px;margin-top:12px}.track{margin-top:7px}.track button{padding:7px 12px}.stats>div{padding:6px 12px}}
+@media(max-width:969px){.layout{grid-template-columns:1fr}.scene{min-height:0;aspect-ratio:2}.wide{display:none}.bar{gap:8px}.title{gap:10px}.rule{padding:12px}.mapbox{display:block}}
+@media(max-width:680px){.crumb,.split,nav svg,.legend .grow,.legend small{display:none}.title{margin:13px 0}.title>.grow{display:none}nav{width:100%;justify-content:space-between}nav button{padding:7px;gap:0;font-size:12px}.brand{font-size:18px}.bar{height:56px}.bar button{padding:8px}.bar .primary{font-size:12px}.bar .ghost{font-size:0;gap:0}.scene{aspect-ratio:.86}.maphead{padding:9px 8px 0}.maphead .kicker{font-size:9px}.tools{gap:1px}.tools button{padding:5px}.legend{padding:0 9px 10px;gap:10px;font-size:11px}.hist{padding:12px}.track button{min-width:155px;padding:9px}.track .mono{display:none}h1{font-size:21px}.layout{gap:12px}.section{padding:13px}.content{padding:12px}}
+</style></head><body>
+<header><div class="bar">
+<svg width="32" height="36" viewBox="0 0 40 40" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.3">
+<path d="M20 3 36 12 20 21 4 12Z" stroke="#86ebff"/><path d="m4 20 16 9 16-9" stroke="#6aaaff"/><path d="m4 28 16 9 16-9" stroke="#987dfa"/></svg>
+<span class="brand">Invariant</span><span class="split"></span><span class="crumb muted">Workspace</span><span class="crumb muted">/</span><b class="crumb" id="project"></b>
+<div class="grow"></div><button class="ghost" onclick="document.getElementById('help').showModal()" aria-label="Guide"><svg width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="9" cy="9" r="7.5"/><path d="M6.7 7a2.3 2.3 0 1 1 3.7 1.8Q9 9.5 9 11m0 1v1.5"/></svg>Guide</button>
+<button class="primary" onclick="download()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg>Export report</button>
+</div></header><main id="app"></main>
+<dialog id="help"><h2>Investigate a regression</h2><p>Choose a snapshot to compare recorded results against the rules. In the bundled Roastery example, start at demo-broken, inspect Tea replenishment, then select demo-fixed.</p><p>Drag to orbit the map or use the arrow keys while focused. Zoom with + and −. Reset with 0. Switch to 2D for a flat view. Arrows point from a Python module to its imports. Click a node to see its direct relationships. Impact follows imports backwards and includes changed files. This shows where to review, not proof of a cause.</p><p>Data shows the recorded inputs. A filter compares IDs including duplicates. Range and uniqueness count violations. Sum compares a captured total with a fresh calculation.</p><p>Use the Python CLI included in the release to analyze another project. This offline file displays a snapshot and does not read your disk.</p><button class="primary" onclick="help.close()">Close guide</button></dialog>
 <script>
 const data=/*DATA*/;
 const $=id=>document.getElementById(id), e=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let idx=data.initial, tab=0, selected=0, focusFile='', fileList=[]
 const run=()=>data.runs[idx], failures=h=>h.results.filter(c=>!c.ok).length
 function choose(i){idx=i; selected=Math.max(0,run().results.findIndex(c=>!c.ok));focusFile='';render()}
-function pick(i){selected=i;focusFile='';render()}
-function graph(h,focus){
- const edges=h.edges, cols=[], done=new Set(), names=fileList
- while(done.size<names.length){
-  const left=names.filter(n=>!done.has(n))
-  let layer=left.filter(n=>!left.some(m=>edges[m].includes(n)))
-  if(!layer.length) layer=left
+function pick(i){selected=i;focusFile='';if(tab!==2)tab=0;render()}
+
+const paths={
+ map:'M12 2 2 8l10 6 10-6zM2 12l10 6 10-6M2 16l10 6 10-6',
+ diff:'M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16',
+ table:'M3 4h18v16H3zM3 10h18M9 10v10M15 10v10',
+ imports:'M6 3v18m12-18v6a6 6 0 0 1-6 6H6M3 7h6M15 5h6M3 19h6',
+ reset:'M4 11a8 8 0 1 1 2 6M4 4v7h7',
+ plus:'M5 12h14M12 5v14', minus:'M5 12h14',
+ play:'M7 4v16l13-8z',pause:'M8 5v14M16 5v14',
+ x:'M6 6l12 12M6 18 18 6',next:'M4 12h16m-6-6 6 6-6 6',
+ up:'M5 19 19 5M6 5h13v13',tick:'M5 12l5 5L19 7',
+ expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6'
+}
+function glyph(k,size=17){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="${paths[k]}"/></svg>`}
+let yaw=0,tilt=.53,zoom=1,flat=false,spinning=false,drag=null,suppress=false,frame=0
+const mobile=()=>typeof window!=='undefined'&&window.innerWidth<=680
+const themes=[
+ ['#7d9cff','#bcdcff','#314c95','#142650'],
+ ['#9772ff','#ddcaff','#632dce','#34176e'],
+ ['#ff6558','#ffe1c7','#d83042','#73132e'],
+ ['#36d6ff','#d4fffc','#008abd','#103f79'],
+ ['#38dfb2','#ccfff5','#0b997c','#114f53']
+]
+const palette=themes.map(([a,b,c,d],i)=>`
+<radialGradient id="a${i}"><stop stop-color="${a}" stop-opacity=".56"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient>
+<linearGradient id="l${i}" x2="1" y2="1"><stop stop-color="${a}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>
+<linearGradient id="r${i}" x1="1" y1="1" x2="0" y2="0"><stop stop-color="${c}"/><stop offset=".55" stop-color="${d}"/><stop offset="1" stop-color="${a}"/></linearGradient>
+<linearGradient id="t${i}" x2="1" y2=".75"><stop stop-color="${b}"/><stop offset=".56" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')
+function arrange(h,W,H){
+ const names=Object.keys(h.edges),columns=[],seen=new Set()
+ while(seen.size<names.length){
+  const left=names.filter(n=>!seen.has(n)),used=new Set(left.flatMap(n=>h.edges[n]))
+  let layer=left.filter(n=>!used.has(n))
+  if(!layer.length)layer=left
   layer.sort((a,b)=>b.localeCompare(a))
   if(layer.length===3)layer.push(layer.shift())
-  cols.push(layer);layer.forEach(n=>done.add(n))
+  columns.push(layer);layer.forEach(n=>seen.add(n))
  }
- const W=Math.max(900,cols.length*218),H=Math.max(426,Math.max(...cols.map(l=>l.length))*125+54),pos={}
- cols.forEach((l,i)=>l.forEach((n,j)=>pos[n]=[(i+.5)*W/cols.length,H/2+(j-(l.length-1)/2)*126]))
- const grid='<defs><pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#303044"/></pattern><radialGradient id="mist"><stop stop-color="#7452ed" stop-opacity=".16"/><stop offset="1" stop-color="#7452ed" stop-opacity="0"/></radialGradient></defs>'
- let paths='',nodes=''
- names.forEach((n,i)=>{
-  const [x,y]=pos[n],changed=h.changed.includes(n),hot=h.affected.includes(n),active=n===focus
-  const col=changed?'#ff8a79':hot?'#b499ff':'#8096bd'
-  for(const to of edges[n]){
-   const [u,v]=pos[to], on=hot&&h.affected.includes(to),m=(u+x)/2, ink=on?'#a88aff':'#455474'
-   let d='M'+(x+38)+' '+y+' C'+m+' '+y+' '+m+' '+v+' '+(u-43)+' '+v
-   if(u-x>W/cols.length*1.5)d='M'+(x+36)+' '+y+' C'+(x+145)+' '+(y+20)+' '+(x+55)+' '+(H-24)+' '+(x+200)+' '+(H-24)+' H'+(u-95)+' Q'+(u-70)+' '+(H-24)+' '+(u-70)+' '+(H-58)+' V'+(v+22)+' Q'+(u-70)+' '+v+' '+(u-43)+' '+v
-   if(u===x)d='M'+(x+37)+' '+y+' C'+(x+110)+' '+y+' '+(u+110)+' '+v+' '+(u+39)+' '+v
-   if(on)paths+='<path d="'+d+'" stroke="#996cff" stroke-opacity=".09" stroke-width="10"/>'
-   paths+='<path d="'+d+'" stroke="'+ink+'" stroke-width="'+(on?2.5:1.6)+'"/><path d="M'+(u+(u===x?49:-51))+' '+(v-5)+'l'+(u===x?-8:8)+' 5 -'+(u===x?'-':'')+'8 5" stroke="'+ink+'" stroke-width="2"/>'.replace('--8','8')
-  }
-  const label=e(n.length>18?'…'+n.slice(-17):n)
-  const ink=changed?'#5b303e':hot?'#382d65':'#222e46'
-  const tile='M0 -24 38 -4 0 16 -38 -4Z'
-  nodes+='<g class="node" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\')this.onclick()" onclick="focusFile=fileList['+i+'];render()" transform="translate('+x+' '+y+')"><title>'+e(n)+'</title>'
-  if(active)nodes+='<circle r="61" fill="'+col+'" opacity=".055"/><circle r="45" fill="none" stroke="'+col+'" stroke-opacity=".56" stroke-dasharray="3 5"/>'
-  for(const shift of [14,7,0])nodes+='<path transform="translate(0 '+shift+')" d="'+tile+'" class="tile" fill="'+ink+'" stroke="'+col+'" stroke-linejoin="round" stroke-width="1.6"/>'
-  nodes+='<path d="M-12 -4 0 -10 12 -4 0 2Z" fill="'+col+'"/><rect x="-76" y="38" width="152" height="23" opacity=".45" rx="6" fill="#11121b"/><text text-anchor="middle" y="54" font-size="14" font-weight="bold" fill="'+(hot?col:'#d5dced')+'">'+label+'</text>'
-  if(changed)nodes+='<text text-anchor="middle" y="-49" fill="'+col+'" font-size="11" letter-spacing="1.4">CHANGED</text>'
-  nodes+='</g>'
+ const points={}
+ columns.forEach((col,i)=>col.forEach((n,j)=>{
+  const x=(i+.5)*W/columns.length
+  const y=H/2+(j-(col.length-1)/2)*145-7
+  points[n]=[x,y]
+ }))
+ if(names.length===7&&columns.map(c=>c.length).join()==='1,1,2,3'){
+  const positions=[[107,219],[294,156],[533,78],[416,282],[778,109],[641,207],[822,334]]
+  columns.flat().forEach((n,i)=>points[n]=positions[i])
+ }
+ if(mobile())columns.flat().forEach((n,i)=>points[n]=[i%2===0?148:455,77+Math.floor(i/2)*158+(i%2)*25])
+ return points
+}
+function draw(h,focus){
+ const names=Object.keys(h.edges),tiny=mobile(),W=tiny?600:Math.max(948,names.length>12?names.length*75:0),H=tiny?Math.max(710,Math.ceil(names.length/2)*160+80):Math.max(460,names.length>7?names.length*86:0)
+ const points=arrange(h,W,H),ca=Math.cos(yaw),sa=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt)
+ const round=v=>Math.round(v*10)/10
+ function project(x,y,z){
+  const u=x*ca-z*sa,v=x*sa+z*ca,depth=v*ct+y*st,s=zoom*1700/(1700-depth)
+  return [round(W/2+u*s),round(H/2+(v*st-y*ct)*s),depth,s]
+ }
+ const pos={},type={},active=new Set(h.affected)
+ names.forEach(n=>{
+  let [x,y]=points[n]
+  const lift=0,dep=(y-H/2+lift)*.92
+  pos[n]=flat?[W/2+(x-W/2)*zoom,H/2+(y-H/2)*zoom,0,zoom]:project(x-W/2,(dep*Math.sin(.53)-(y-H/2))/Math.cos(.53),dep)
+  type[n]=h.changed.includes(n)?(h.results.some(r=>!r.ok&&r.module===n)?2:4):active.has(n)?1:0
+  if(n===focus&&!h.changed.includes(n))type[n]=3
  })
- return '<div class="map"><svg xmlns="http://www.w3.org/2000/svg" style="min-width:'+W*.79+'px" font-family="monospace" viewBox="0 0 '+W+' '+H+'">'+grid+'<rect width="100%" height="100%" fill="#0f1019"/><rect width="100%" height="100%" fill="url(#dots)"/><ellipse cx="47%" cy="45%" rx="52%" ry="55%" fill="url(#mist)"/><g fill="none">'+paths+'</g>'+nodes+'</svg></div>'
+ // Fit the orbit at the default zoom while leaving manual zoom unconstrained.
+ const fit=Math.min(1,...names.map(n=>{
+  const [x,y]=pos[n]
+  return Math.min((W/2-96)*zoom/Math.max(.1,Math.abs(x-W/2)),(H/2-88)*zoom/Math.max(.1,Math.abs(y-H/2)))
+ }))
+ for(const n of names){
+  pos[n][0]=W/2+(pos[n][0]-W/2)*fit
+  pos[n][1]=H/2+(pos[n][1]-H/2)*fit
+ }
+ let floor='',links='',nodes='',stars=''
+ if(!flat){
+  for(let k=-16;k<=16;k++){
+   for(const cross of [1,-1]){
+    const pt=v=>project(k*62+v*cross,-127,v).slice(0,2).join(',')
+    floor+='M'+pt(-770)+'L'+pt(620)
+   }
+  }
+  for(let k=0;k<110;k++){
+   const a=(Math.sin(k*33.5)+1)*W/2,b=(k*253.17)%H
+   stars+=`<circle cx="${round(a)}" cy="${round(b)}" r="${k%4===0?1.1:.64}" fill="#9cbbff" opacity="${.13+(k%5)*.07}"/>`
+  }
+ }
+ for(const n of names)for(const target of h.edges[n]){
+  const [x,y]=pos[n],[u,v]=pos[target],bright=active.has(n)&&active.has(target)
+  const color=bright?(type[target]===2?'#fa8d9a':'#ad8aff'):'#628bd6'
+  const skip=Math.abs(points[n][0]-points[target][0])>W*.49
+  const drop=skip&&!tiny?H*.54*Math.cos(yaw):0
+  const a=x+(u-x)*.35,b=y+drop,c=u-(u-x)*.35,d=v+drop
+  const line=`M${x} ${y} C${a} ${b} ${c} ${d} ${u} ${v}`
+  const mx=(x+3*a+3*c+u)/8,my=(y+3*b+3*d+v)/8,angle=Math.atan2(v+d-b-y,u+c-a-x)*180/Math.PI
+  links+=`<g fill="none" stroke="${color}" opacity="${bright?1:.77}"><path d="${line}" stroke-width="${bright?10:6}" opacity=".09"/><path d="${line}" stroke-width="${bright?2.4:1.45}"/>
+  ${bright&&!flat?`<path d="${line}" stroke="#fff" stroke-width="2.3" stroke-dasharray="7 98" stroke-linecap="round" class="flow"/>`:''}
+  <path d="M-5 -5 1 0 -5 5" transform="translate(${mx} ${my}) rotate(${angle})" stroke-width="2.8" stroke-linecap="round"/></g>`
+ }
+ const ordered=names.slice().sort((a,b)=>pos[a][2]-pos[b][2])
+ for(const n of ordered){
+  const [x,y,,scale]=pos[n],id=names.indexOf(n),t=type[n],col=themes[t][0],light=themes[t][1],picked=n===focus
+  const s=Math.max(.72,Math.min(1.42,scale))*(picked?1.16:1)*(tiny?1.03:1)
+  const a=yaw+.11
+  const corners=[0,1,2,3].map(i=>[Math.cos(a+i*Math.PI/2)*39,Math.sin(a+i*Math.PI/2)*39])
+  const vertex=(i,height)=>[round(corners[i%4][0]),round(corners[i%4][1]*st-height*ct)].join(',')
+  const face=(ht)=>[0,1,2,3].map(i=>vertex(i,ht)).join(' ')
+  const sides=[0,1,2,3].filter(i=>corners[i][1]+corners[(i+1)%4][1]>.001)
+  const block=(top,bottom,mini=false)=>`
+  <g stroke-linejoin="round" stroke-width="1.2" stroke="${light}" stroke-opacity=".8">
+  ${sides.map(i=>`<polygon points="${vertex(i,top)} ${vertex(i+1,top)} ${vertex(i+1,bottom)} ${vertex(i,bottom)}" fill="url(#${corners[i][0]+corners[(i+1)%4][0]>0?'r':'l'}${t})"/>`).join('')}
+  <polygon points="${face(top)}" fill="url(#t${t})"/>
+  ${mini?'':`<polygon points="${face(top)}" transform="translate(0 ${-top*ct*.43}) scale(.57)" fill="none" stroke="white" stroke-width="2" opacity=".85"/>`}</g>`
+  const label=n.length>19?'…'+n.slice(-18):n
+  const w=Math.max(98,label.length*9+22)
+  nodes+=`<g transform="translate(${x} ${y})" class="node" tabindex="0" role="button" aria-label="${e(n)}" onkeydown="if(event.key==='Enter')inspect(${id})" onclick="inspect(${id})"><title>${e(n)}</title>
+  <g transform="scale(${s})">
+  <circle class="halo" r="${picked?100:78}" fill="url(#a${t})" opacity="${picked?.88:.5}"/>
+  ${flat?`<circle r="30" stroke="${col}" stroke-width="2.5" fill="#132440"/><circle r="13" fill="${col}"/>`:`
+  <ellipse cy="${round(44*ct)}" rx="70" ry="${round(55*st)}" fill="url(#a${t})"/>
+  ${picked?`<ellipse cy="${round(37*ct)}" rx="62" ry="${round(62*st)}" fill="none" stroke="${col}" opacity=".5" stroke-dasharray="4 5"/>`:''}
+  ${block(-24,-29,true)}
+  <polygon points="${face(-21)}" fill="#0d1631" stroke="${col}" stroke-width="1.5"/>
+  ${block(29,-12)}
+  <circle cx="${vertex(1,29).split(',')[0]}" cy="${vertex(1,29).split(',')[1]}" r="2" fill="white"/>
+  `}</g>
+  <g transform="translate(0 ${Math.round(s*(flat?47:60))}) scale(${tiny?1.18:1})">
+  <rect x="${-w/2}" y="-14" width="${w}" height="28" fill="#0b1426" rx="7" stroke="${col}" stroke-opacity="${picked?.96:.32}"/>
+  <text text-anchor="middle" y="5" font-size="15" font-weight="bold" fill="${picked?light:'#e0eaff'}">${e(label)}</text></g>
+  ${h.changed.includes(n)?`<text y="${-Math.round(s*56)}" text-anchor="middle" fill="${light}" font-size="12" letter-spacing="1.8">CHANGED</text>`:''}
+  </g>`
+ }
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="monospace" tabindex="0" aria-label="Module graph. Drag to rotate, use plus and minus to zoom." onpointerdown="startDrag(event)" onpointermove="moveDrag(event)" onpointerup="stopDrag(event)" onpointercancel="stopDrag(event)" onkeydown="keys(event)" onwheel="wheel(event)">
+ <defs>${palette}<radialGradient id="fog"><stop stop-color="#233773"/><stop offset="1" stop-color="#091121"/></radialGradient></defs>
+ <g id="world"><rect width="100%" height="100%" fill="#091121"/><ellipse cx="48%" cy="48%" rx="55%" ry="59%" fill="url(#fog)" opacity=".57"/>
+ ${stars}<path d="${floor}" stroke="#4868a9" stroke-opacity=".16" stroke-width="1" fill="none"/>${links}${nodes}</g></svg>`
+}
+
+
+function paint(){
+ const world=$('world')
+ if(!world||tab!==0)return
+ const markup=draw(run(),focusFile||run().results[selected].module)
+ world.innerHTML=markup.split('<g id="world">')[1].split('</g></svg>').slice(0,-1).join('</g></svg>')
+}
+function tick(t){
+ if(!spinning||tab!==0)return
+ if(t-frame>58){yaw+=.018;frame=t;paint()}
+ requestAnimationFrame(tick)
+}
+function orbit(){
+ spinning=!spinning
+ if(spinning)flat=false
+ render()
+ if(spinning)requestAnimationFrame(tick)
+}
+function resetView(){yaw=0;tilt=.53;zoom=1;spinning=false;focusFile='';render()}
+function magnify(delta){zoom=Math.min(2.25,Math.max(.58,zoom+delta));paint()}
+function startDrag(ev){
+ suppress=false
+ if(flat||ev.button!==0)return
+ drag={x:ev.clientX,y:ev.clientY,yaw,tilt}
+}
+function moveDrag(ev){
+ if(!drag)return
+ const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y
+ if(!suppress&&Math.hypot(dx,dy)<5)return
+ suppress=true
+ ev.currentTarget.setPointerCapture(ev.pointerId)
+ spinning=false
+ yaw=drag.yaw+dx*.009
+ tilt=Math.max(.22,Math.min(1.25,drag.tilt+dy*.006))
+ if(!drag.pending){drag.pending=true;requestAnimationFrame(()=>{if(drag)drag.pending=false;paint()})}
+}
+function stopDrag(){if(drag&&suppress){render();setTimeout(()=>suppress=false,25)}drag=null}
+function keys(ev){
+ const k=ev.key
+ if(!['+','=','-','0','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return
+ ev.preventDefault()
+ if(k==='0')return resetView()
+ if(['+','=','-'].includes(k))return magnify(k==='-'?-.1:.1)
+ if(!flat){yaw+=k==='ArrowLeft'?-.1:k==='ArrowRight'?.1:0;tilt=Math.min(1.25,Math.max(.22,tilt+(k==='ArrowUp'?.08:k==='ArrowDown'?-.08:0)));paint()}
+}
+function wheel(ev){if(ev.ctrlKey||ev.metaKey)return;ev.preventDefault();magnify(ev.deltaY<0?.075:-.075)}
+function inspect(i){
+ if(suppress)return
+ focusFile=fileList[i];spinning=false
+ const j=run().results.findIndex(r=>r.module===focusFile)
+ if(j!==-1)selected=j
+ render()
+}
+function graph(h,f){
+ const tool=(label,action,symbol,on=false)=>`<button class="${on?'on':''}" title="${label}" aria-label="${label}" onclick="${action}">${glyph(symbol,16)}</button>`
+ const legend=(t,name)=>`<span><i class="dot" style="color:${themes[t][0]}"></i>${name}</span>`
+ const popup=focusFile?`<div class="popup"><div class="between"><b>${e(f)}</b><button aria-label="Dismiss" onclick="focusFile='';render()">${glyph('x',14)}</button></div><p>Imports &nbsp; ${e(h.edges[f].join(', ')||'None locally')}</p><p>Used by &nbsp; ${e(fileList.filter(n=>h.edges[n].includes(f)).join(', ')||'None locally')}</p></div>`:''
+ return `<div class="between maphead"><div class="kicker">${fileList.length} MODULES &nbsp; / &nbsp; ${h.affected.length} AFFECTED</div>
+ <div class="tools"><button class="switch ${!flat?'on':''}" onclick="flat=false;resetView()">3D</button><button class="switch ${flat?'on':''}" onclick="flat=true;resetView()">2D</button>
+ ${tool(spinning?'Pause orbit':'Orbit map','orbit()',spinning?'pause':'play',spinning)}
+ ${tool('Zoom out','magnify(-.14)','minus')}${tool('Zoom in','magnify(.14)','plus')}${tool('Reset camera','resetView()','reset')}
+ </div></div><div class="scene">${draw(h,f)}${popup}</div>
+ <div class="legend">${legend(h.results.some(r=>!r.ok&&h.changed.includes(r.module))?2:4,'Changed')}${legend(1,'Dependent')}${legend(0,'Unchanged')}<span class="grow"></span><small>${flat?'Select a module':'Drag to orbit · Scroll to zoom'}</small></div>`
 }
 function pane(h,c){
  const f=focusFile||c.module
- if(tab===0)return graph(h,f)+'<div class="legend"><span><b style="background:#ff8a79"></b>Changed</span><span><b style="background:#b499ff"></b>Dependent</span><span><b style="background:#8096bd"></b>Unchanged</span><div class="sp"></div>'+fileList.length+' modules · '+h.affected.length+' affected</div>'+
- (focusFile?'<div class="section info"><code>'+e(f)+'</code> &nbsp; Imports '+e(h.edges[f].join(', ')||'none locally')+' · Used by '+e(fileList.filter(n=>h.edges[n].includes(f)).join(', ')||'none locally')+'</div>':'')
+ if(tab===0)return graph(h,f)
+
  if(tab===1)return '<div class="content"><h2>Source changes</h2><p class="muted">'+(idx?'Compared with '+e(data.runs[idx-1].ref):'First snapshot establishes the baseline.')+'</p>'+Object.entries(h.diff).map(([n,s])=>'<b>'+e(n)+'</b><pre>'+s.split('\n').map(line=>'<span style="color:'+(line.startsWith('+')?'#76ebc4':line.startsWith('-')?'#ffa692':'inherit')+'">'+e(line)+'</span>').join('\n')+'</pre>').join('')+'<h3>Review these checks</h3>'+e(h.results.filter(r=>h.affected.includes(r.module)).map(r=>r.name).join(', ')||'No check mapped to an affected file')+'</div>'
  if(tab===2){
  const keys=[...new Set(h.rows.flatMap(r=>Object.keys(r)))]
@@ -130,23 +311,36 @@ function pane(h,c){
 function icon(pass){
  return '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="'+(pass?'#61dfb8':'#ff837a')+'" stroke-width="1.65" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="'+(pass?'M6 10l3 3 5-6':'M7 7l6 6M13 7l-6 6')+'"/></svg>'
 }
+
 function render(){
  const h=run(),r=h.results,c=r[selected],n=failures(h)
  fileList=Object.keys(h.edges)
- const symbols=['M3 3h6v5H3zM15 3h6v5h-6zM9 16h6v5H9zM6 8v4h12V8m-6 4v4','M7 4v16M17 4v16M3 9h8m2 6h8','M3 4h18v16H3zM3 10h18M9 10v10','M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10']
- const tabs=['Module map','Changes','Data','Imports'].map((t,i)=>'<button class="'+(tab===i?'on':'')+'" onclick="tab='+i+';render()"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="'+symbols[i]+'"/></svg>'+t+'</button>').join('')
- const rules=r.map((x,i)=>'<button class="rule '+(selected===i?'on':'')+'" onclick="pick('+i+')">'+icon(x.ok)+'<span class="sp">'+e(x.name)+'</span><code>'+e(x.module)+'</code></button>').join('')
- const track=data.runs.map((s,i)=>'<button title="'+e(s.title)+'" class="'+(idx===i?'on':'')+'" onclick="choose('+i+')">'+icon(!failures(s))+'<span class="sp"><strong>'+e(s.ref)+'</strong><small>'+e(s.sha)+' · '+(failures(s)?failures(s)+' failed':'All checks passed')+'</small></span>'+(idx===i?'<span style="color:#b499ff">●</span>':'')+'</button>').join('')
- $('app').innerHTML='<div class="hero row"><div class="sp"><div class="row"><h1>'+e(data.name)+'</h1><span class="tag '+(n?'failed':'')+'">'+(n?n+' FAILED':'ALL PASSED')+'</span></div><p class="muted"><code>'+e(h.sha)+'</code> &nbsp; '+e(h.title)+'</p></div><button onclick="tab=1;render()">View diff ↗</button><select aria-label="Revision" onchange="choose(+this.value)">'+data.runs.map((s,i)=>'<option value="'+i+'" '+(idx===i?'selected':'')+'>'+e(s.ref)+'</option>').join('')+'</select></div>'+
- '<div class="columns"><div class="panel left"><nav>'+tabs+'</nav>'+pane(h,c)+'</div><div class="panel left"><div class="section row line"><h2 class="sp">Business rules</h2><small>'+(r.length-n)+' of '+r.length+' passed</small></div>'+rules+
- '<div class="section info"><div class="kicker">'+e(c.rule.toUpperCase())+' / '+({filter:'MATCHING ROWS',range:'OUT OF RANGE',unique:'DUPLICATE VALUES',sum:'TOTAL'})[c.rule]+'</div><div class="stats"><div><small>Expected</small><strong>'+e(c.expected)+'</strong></div>→<div><small>Actual</small><strong class="'+(c.ok?'good':'bad')+'">'+e(c.actual)+'</strong></div></div>'+
- (c.notes.map(t=>'<p>'+e(t)+'</p>').join('')||'<p>Recorded values satisfy this rule.</p>')+'<button class="link" onclick="tab=2;render()">Inspect inputs →</button></div></div></div>'+
- '<section class="panel history"><div class="row"><h2 class="sp">Revision history</h2><small>Oldest → newest</small></div><div class="track">'+track+'</div></section><footer>Invariant 0.2 &nbsp; / &nbsp; Offline snapshot &nbsp; · &nbsp; Arrows point to imported modules. Impact is estimated from static imports.</footer>'
+ if(tab!==0)spinning=false
+ const tabs=['Impact map','Changes','Data','Imports'].map((label,i)=>`<button class="${i===tab?'on':''}" onclick="tab=${i};render()">${glyph(['map','diff','table','imports'][i],16)}${label}</button>`).join('')
+ const rules=r.map((x,i)=>`<button class="rule ${selected===i?'on':''} ${x.ok?'':'no'}" onclick="pick(${i})">${icon(x.ok)}<span class="grow" style="overflow-wrap:anywhere">${e(x.name)}</span><code>${e(x.module)}</code></button>`).join('')
+ const track=data.runs.map((s,i)=>`<button class="${idx===i?'on':''}" title="${e(s.title)}" onclick="choose(${i})">${icon(!failures(s))}<span class="grow"><strong>${e(s.ref)}</strong><small>${failures(s)?failures(s)+' failed':'All checks passed'}</small></span><span class="mono muted">${e(s.sha)}</span></button>`).join('')
+ const pct=Math.round(100*(r.length-n)/r.length)
+ $('project').textContent=data.name
+ $('app').innerHTML=`
+ <div class="title row"><h1>Impact explorer</h1><span class="tag ${n?'fail':''}">${n?n+' FAILED':'ALL PASSED'}</span><div class="grow"></div><nav>${tabs}</nav></div>
+ <div class="layout"><section class="mapbox panel">${pane(h,c)}</section>
+ <aside class="panel">
+ <div class="row line section"><div class="ring" style="background:conic-gradient(var(--mint) ${pct}%,var(--red) 0)"><b>${pct}%</b></div><div class="grow"><h2>Business rules</h2><small>${r.length-n} of ${r.length} passed</small></div><button class="ghost" onclick="tab=1;render()">View diff ${glyph('up',14)}</button></div>
+ ${rules}
+ <div class="section info">
+ <div class="kicker">${e(c.rule.toUpperCase())} / ${({filter:'MATCHING ROWS',range:'OUT OF RANGE',unique:'DUPLICATE VALUES',sum:'TOTAL'})[c.rule]}</div>
+ <div class="stats"><div><small>Expected</small><strong>${e(c.expected)}</strong></div>${glyph('next')}<div class="${c.ok?'':'wrong'}"><small>Actual</small><strong>${e(c.actual)}</strong></div></div>
+ ${c.notes.map(t=>`<p>${e(t)}</p>`).join('')||'<p>Recorded values satisfy this rule.</p>'}
+ <button class="link" onclick="tab=2;render()">Inspect inputs ${glyph('next',16)}</button></div></aside></div>
+ <section class="panel hist"><div class="between"><h2>Revision history</h2><small class="wide">${e(h.title)}</small></div><div class="track">${track}</div></section>
+ <footer>Invariant 0.3 &nbsp; · &nbsp; Offline snapshot &nbsp; · &nbsp; Arrows show imports. Impact is estimated from static dependencies.</footer>`
 }
+if(typeof window!=='undefined')window.addEventListener('resize',()=>{if(tab===0)render()})
+
 function download(){
  const h=run(), a=document.createElement('a')
  const md=['# '+data.name+' · '+h.ref,'Revision '+h.sha,'Changed modules — '+(h.changed.join(', ')||'None'),'Potential impact — '+(h.affected.join(', ')||'None'),...h.results.map(c=>'## '+c.name+' — '+(c.ok?'PASS':'FAIL')+'\n\n'+c.module+' · '+c.rule+' · expected '+c.expected+', actual '+c.actual+'\n\n'+c.notes.join('\n'))].join('\n\n')
  a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='invariant-'+h.sha+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 choose(idx)
-</script></html>
+</script></body></html>
