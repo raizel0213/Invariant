@@ -74,7 +74,7 @@ execute(`data.runs.push({...run(),ref:'source',results:[],rows:[],evidence:'Miss
  reason:'No checks.json found',external:['mailclient']});choose(3);paint()`)
 assert.match(app.innerHTML,/Structural Analysis/)
 assert.match(app.innerHTML,/Missing/)
-assert.match(app.innerHTML,/8 local dependencies/i)
+assert.match(app.innerHTML,/Local dependencies<\/small><strong>8</)
 assert.match(app.innerHTML,/checks.json/)
 assert.doesNotMatch(app.innerHTML,/ALL PASSED|NaN|class="ring"|Inspect inputs/)
 assert.match(app.innerHTML,/disabled[^>]*>.*Data<\/button>/)
