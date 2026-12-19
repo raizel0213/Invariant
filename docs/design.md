@@ -27,3 +27,11 @@ The original graph(files) triple and importer-to-sorted-target edges remain avai
 Use the selected module popup or Imports for detail. Keep geometry separate from provenance. Compact package labels use distinct path suffixes and /init for initializers. Where necessary, numbered labels distinguish long names. A crowded projection may hide a label if no free row remains. Full paths remain available through node titles and inspection.
 
 The index avoids scanning all files per import. Statement extraction uses AST byte offsets over one UTF-8 line split per file. Remaining costs include sorting AST sites, per-blob Git subprocesses, per-site payload growth, repeated SVG construction and pairwise label placement. The working-tree timings in the ledger do not characterize these last two browser costs. Cross-revision replay semantics remain unchanged.
+
+## M3 · Historical impact
+
+The M2 description above records the earlier implementation. M3 replaces per-file Git launches with batch reads by blob ID. The analyzer passes each pair of resolved snapshots to impact.compare. Python owns the two traversals and their predecessor sets. The browser uses a shared spatial layout for continuity but never derives reachability from it. See [the report contract](HISTORY.md).
+
+The existing projected SVG, fonts, dark surfaces, cube geometry, rule panel and offline structure remain. Revision cards add counts, the map gains snapshot filters and an inspected module uses the sidebar so it does not cover the graph. Dismiss restores the original panel. Dashed boundaries, labels and line styles supplement color. A small centering adjustment leaves yaw and tilt intact. The actual recorded rule status remains independent of the change badges.
+
+For larger graphs the renderer caches layout and short labels, substitutes simple symbols during navigation, skips decorative particles and redraws at hop boundaries during replay. Explicit explode still exposes the geometry. Every node stays inspectable, including via keyboard. Label fitting can hide overlapping text, so Imports retains full current paths. The report does not promise legible simultaneous labels at hundreds of nodes.

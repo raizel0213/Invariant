@@ -125,3 +125,55 @@ Temporary driver python3 ../work/m2/measure.py, Debian 13 x86_64, AMD EPYC 7763 
 | 250 | 495 | 87.75 | 212943 | 16340 |
 
 These synthetic measurements do not establish target laptop performance or upstream repository compatibility. No inspected application was executed. No package installation, CI changes, remote publishing or work on M3–M5.
+
+## E05 · Phase 3 · M3 historical impact and replay
+
+- **Prompt excerpts** — “I approve M2. Proceed with M3 only.” “Make Python the authoritative source of historical impact calculations.” “Every reported impact path must be supported by a consistent historical snapshot.”
+- **Model and reasoning effort** — Exact variant and effort unknown.
+- **Starting point** — Clean main at 6ccd70d, 19 commits. Reviewed project instructions, planning, design, evidence and implementation. Original Python suite passed 28 tests and the Node dashboard checks passed. Preserved screenshots of the prior dashboard. No new runtime dependencies.
+- **Diagnosis and design** — invariant.analyze took the union of results from two calls to affected. The old view.html.in levels used just the current graph. A deleted seed disappeared from the replay. Presented a plan for independent snapshot searches, shared display coordinates, selectable historical paths and browser checks before editing. The [contract](HISTORY.md) specifies the semantics. A combined traversal could fabricate a route. The original Python union of results did not have that flaw.
+- **Test first** — e97d737. On the original implementation, python3 -m unittest -v test_history exited 1. Existing cycle reachability passed. Four errors reported KeyError: 'impact' and one AttributeError: module 'invariant' has no attribute 'trace'. node test_ui.cjs exited 1 with TypeError: Cannot read properties of undefined (reading 'after'). Raw captures are in work/m3/red and red-node outside the repository. These are missing-contract failures. The actual visible mismatch was reproduced separately below.
+- **Implementation** — 39fb7bc added the engine, batch blob reads and two further tests for empty trees and stage support. e5febe6 connected the report to the viewer and export. Updated the long-label test to exercise moduleLabels directly, since replacing only the edge map leaves an inconsistent v3 snapshot. Reset the active tab for the path test. Tests include independent traversal from C where only the old A imports B and only the new B imports C. Neither traversal reaches A. Equal shortest predecessors are kept without expanding all paths.
+- **Review** — The sidebar shows the evidence beside the graph, with explicit previous/current labels and a reversible Focus path. Comparison includes historical nodes in the displayed count. Current excludes them. A dashed edge alone is context. Only a parent step in a phase supports a moving packet. The dashboard expresses potential static reachability. No business outcome is inferred from a missing import.
+
+### Synthetic ParcelDesk History
+
+Created six local commits outside Invariant with python3 fixture.py in ../work/m3. Used the M2 report and its own JavaScript levels function for the old replay count. The new column counts distinct paths across stages and phases.
+
+| Ref | Commit | Current modules | Changed | Backend affected | M2 replay | M3 replay | M3 phases |
+|---|---|---:|---:|---:|---:|---:|---|
+| baseline | e31e759 | 7 | 0 | 0 | 0 | 0 | none |
+| pricing | c1a97d9 | 7 | 1 | 3 | 3 | 3 | both |
+| shipping | 6888a8d | 8 | 2 | 3 | 3 | 3 | previous then current |
+| rollback | 41e0908 | 8 | 1 | 2 | 2 | 2 | both |
+| deletion | c783225 | 7 | 1 | 3 | 0 | 3 | previous |
+| recovery | 3ecdfdc | 7 | 1 | 2 | 2 | 2 | both |
+
+Deletion leaves service importing the missing legacy module. Comparison shows eight identities. The previous route runs from shipping/legacy.py through orders/service.py to checkout.py. Recovery connects the service to shipping/rates.py. Both comparisons carry a warning because the unresolved snapshot participates in each. This fixture contains no checks.json.
+
+### Commands and results
+
+From /workspace/Invariant unless specified. Zero exits except the deliberate negative cases above and below.
+
+- python3 -m unittest -v — 36 passed, including eight history tests. python3 invariant.py then node test_ui.cjs — seven groups passed, including camera, projection, replay, provenance, snapshot controls, Markdown and structural mode.
+- python3 invariant.py --strict — 0 on the final restored revision. python3 invariant.py sample --refs "$ref" --strict -o "../work/m3/$ref.html" — demo-base 5d39ca5a returned 0, demo-broken a6bd292c returned 1, demo-fixed 223807bf returned 0. Seven modules each, failed checks 0, 1, 0.
+- python3 invariant.py ../work/m1/dispatch --strict -o ../work/m3/strict.html — 2 for absent checks. python3 invariant.py ../work/m1/invalid -o ../work/m3/invalid.html — 2 for malformed checks. python3 invariant.py ../work/m2/ParcelDesk -o ../work/m3/structural.html — 0 for eight modules without checks.
+- python3 invariant.py '../work/m3/ParcelDesk History' --refs baseline pricing shipping rollback deletion recovery -o ../work/m3/recheck.html — 0. cmp ../work/m3/recheck.html ../work/m3/Invariant-ParcelDesk-History.html — 0. git fsck --full and git diff --check passed. Fixture status clean. The fixture bundle verified with all six tags.
+- python3 ../work/m3/check.py m2 — 0. Offline Playwright with real Chromium at 1366×768, 1920×1080 and 390×844. Managed browser blocked direct file navigation. Loaded generated HTML into about:blank with set_content. No HTTP(S) requests or page errors observed. Verified original demo load, snapshot filters, ghost selection, keyboard activation, import evidence, path focus/restore, no horizontal overflow in focus, reduced preference, motion off, play/pause, scrub, removed-edge packet, rapid switching, selection during playback, explode/assemble, drag interruption, reset, projection and actual downloaded Markdown. No claim of full accessibility certification.
+- In ../work/m3, python3 verify_paths.py — 0. Checked distinct affected union, stage distances and snapshot-specific parent edges for all six revisions. In Chromium at scrub positions 0.1 and 0.9 the packet moved from about 6.6 SVG units from the legacy dependency to 6.6 from the service importer. python3 movie.py captured actual Chromium screencast frames. FFmpeg produced ParcelDesk-Replay.mp4, verified by ffprobe at 1366×768, 599 frames and 24.958 seconds. Eight new captures under screens and three prior captures before0.png through before2.png. These outputs are external to Git.
+
+### Measurements and trade-offs
+
+python3 ../work/m3/perf.py exited 0. Debian 13 x86_64 cloud VM, AMD EPYC 7763, Python 3.12.14, Node 24.22.3, headless Chromium 156.0.8078.79. Two Git revisions per size. Each module imports up to two preceding modules and only the first changes. All nodes reachable. Three fresh Python processes per case, median wall time around main after import, maximum Linux ru_maxrss for Python excluding Git children. Identical HTML hashes across trials, unchanged source hashes and clean fixture status.
+
+| Modules | Backend ms | RSS KiB | HTML bytes | Load ms | Replay start ms | Callback gap ms | Camera ms | JS heap bytes |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 25 | 169.74 | 21264 | 124531 | 1246 | 229 | 89 | 84 | 3989492 |
+| 100 | 97.71 | 21392 | 190172 | 1142 | 1017 | 17 | 75 | 2382160 |
+| 250 | 151.76 | 21648 | 321524 | 1154 | 365 | 15 | 495 | 2179956 |
+
+One offline browser sample per size at 1366×768. Load spans HTML transfer via set_content through the next animation callback. Replay start times synchronous toggleReplay. Gaps are medians of 13 callback intervals during replay. Camera times are medians of five ArrowRight calls through the next callback. CDP sampled used JS heap after reset. These metrics cannot establish rendered FPS, physical input latency, peak browser RAM or absence of leaks. No SVG child-list mutations or pending animation requests after a 600 ms idle sample at each size.
+
+Earlier 100/250 callback gaps were 101/193 ms. Above 60 modules compact playback now skips particles and rebuilds at stage changes. A callback can occur without drawing. Startup at 100 and camera at 250 remain expensive. SVG rebuilds and label fitting still cost time. The noisy samples do not establish a uniform speedup. M2 measured a single working tree (100/250 at 25.93/87.75 ms), with different imports and no historical payload. No direct speed comparison or physical Celeron result is available.
+
+The timeline uses a short active accent. Counts update immediately, and closing the inspector restores the panel immediately. Continuous sliding indicators, numeric interpolation and elaborate exit motion were deferred. The visual checks are engineering observations without user-study data. No inspected code was executed, no remote publication or tag changes were made, and M4/M5 and evidence policy remain outside this milestone.
