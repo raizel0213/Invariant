@@ -129,3 +129,20 @@ class ResolverTests(unittest.TestCase):
             self.assertEqual(old[key], new[key])
         self.assertEqual(new['changed'], [])
         self.assertEqual(before, {p:p.read_bytes() for p in self.root.rglob('*.py') if not p.is_symlink()})
+
+    def test_dynamic_and_namespace_do_not_guess(self):
+        self.write({'app.py':'from importlib import import_module as load\nload("local")\n'
+                    'import ns.local\nfrom ns import local', 'ns/local.py':'', 'local.py':''})
+        h = self.scan()
+        self.assertEqual(h['edges']['app.py'], [])
+        self.assertEqual([r['category'] for r in h['imports']],
+                         ['stdlib','dynamic','unsupported namespace','unsupported namespace'])
+
+    def test_statement_boundaries_and_repeatability(self):
+        self.write({'main.py':"value = 'é'; from api import (\n    first, second\n)  # private\nimport api",
+                    'api.py':'', 'first.py':''})
+        h = self.scan()
+        self.assertEqual(h, self.scan())
+        self.assertEqual(h['edges']['main.py'], ['api.py'])
+        self.assertEqual(h['imports'][0]['statement'], 'from api import (\n    first, second\n)')
+        self.assertEqual([d['line'] for d in h['imports']], [1,4])

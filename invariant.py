@@ -1,7 +1,6 @@
 """Build an offline report without importing project code."""
 import base64
 import argparse
-import ast
 from collections import Counter
 from decimal import Decimal
 import difflib
@@ -9,6 +8,8 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+
+from import_resolver import decode_sources, included, resolve_imports
 
 HOME = Path(__file__).resolve().parent
 
@@ -81,26 +82,8 @@ def evaluate(data):
 
 
 def graph(files):
-    names = {p[:-3].removesuffix('/__init__').replace('/', '.'): p for p in files}
-    edges = {}
-    external = set()
-    warnings = []
-    for path, body in files.items():
-        refs = set()
-        for node in ast.walk(ast.parse(body, filename=path)):
-            if isinstance(node, ast.Import):
-                refs.update(n.name for n in node.names)
-            if isinstance(node, ast.ImportFrom):
-                if node.level:
-                    warnings.append(path + ' · relative import skipped')
-                    continue
-                refs.add(node.module)
-                refs.update(node.module+'.'+n.name for n in node.names
-                            if node.module+'.'+n.name in names)
-        edges[path] = sorted({names[n] for n in refs if n in names} - {path})
-        external.update(n.split('.')[0] for n in refs if n not in names
-                        and n.split('.')[0] not in sys.stdlib_module_names)
-    return edges, sorted(external), sorted(set(warnings))
+    result = resolve_imports(files)
+    return result['edges'], result['external'], result['warnings']
 
 
 def affected(edges, changes):
@@ -150,19 +133,21 @@ def evidence(read_capture, files):
                     rows=[], results=[])
 
 
-def analyze(root, refs):
+def analyze(root, refs, source_root=None):
+    def git_bytes(*args):
+        return subprocess.check_output(['git', '-C', root, *args])
+
     def git(*args):
-        return subprocess.check_output(['git', '-C', root, *args]).decode()
+        return git_bytes(*args).decode()
     if not root.is_dir():
         raise ValueError(f'choose a Python source directory: {root}')
     history = []
     old = {}
     for ref in refs:
         if ref == 'working':
-            files = {p.relative_to(root).as_posix(): p.read_text(encoding='utf8')
+            blobs = {p.relative_to(root).as_posix(): p.read_bytes()
                      for p in root.rglob('*.py') if not p.is_symlink() and p.is_file()
-                     and not any(s.startswith('.') or s in ('venv','node_modules','__pycache__')
-                                 for s in p.relative_to(root).parts)}
+                     and included(p.relative_to(root).as_posix())}
             def read_capture():
                 return working_capture(root)
             sha, title = 'working', 'Working tree'
@@ -175,21 +160,23 @@ def analyze(root, refs):
                     meta, path = entry.split('\t', 1)
                     paths[path] = meta.split()[0]
             def read(p):
-                return git('cat-file','blob',commit+':'+prefix+p)
-            files = {p: read(p) for p, mode in paths.items()
-                     if mode.startswith('100') and p.endswith('.py')}
+                return git_bytes('cat-file','blob',commit+':'+prefix+p)
+            blobs = {p: read(p) for p, mode in paths.items()
+                     if mode.startswith('100') and included(p)}
 
             def read_capture():
                 if 'checks.json' not in paths:
                     return None
                 if not paths['checks.json'].startswith('100'):
                     raise ValueError('expected a regular file')
-                return read('checks.json')
+                return read('checks.json').decode()
 
             sha, title = commit[:8], git('log','-1','--no-show-signature','--format=%s',commit).strip()
+        files, errors = decode_sources(blobs)
         if not files:
             raise ValueError(f'{ref}: no Python modules under {root}')
-        edges, external, warnings = graph(files)
+        analysis = resolve_imports(files, source_root, errors)
+        edges = analysis['edges']
         observation = evidence(read_capture, files)
         changed = sorted(p for p in files.keys() | old.keys()
                          if old and old.get(p) != files.get(p))
@@ -199,8 +186,7 @@ def analyze(root, refs):
         impact = set(affected(edges, changed))
         if history:
             impact.update(affected(history[-1]['edges'], changed))
-        history.append(dict(sha=sha, ref=ref, title=title, edges=edges, external=external,
-                            warnings=warnings, changed=changed,
+        history.append(dict(sha=sha, ref=ref, title=title, **analysis, changed=changed,
                             affected=sorted(impact), diff=diff, **observation))
         old = files
     return history
@@ -209,13 +195,14 @@ def analyze(root, refs):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('root', nargs='?', type=Path)
+    p.add_argument('--source-root', help='import base relative to project, e.g. src or .')
     p.add_argument('--refs', nargs='+', help='Git revisions in chronological order or working')
     p.add_argument('-o', default='Invariant.html')
     p.add_argument('--strict', action='store_true', help='require final checks.json (2 if absent, 1 if checks fail)')
     args = p.parse_args()
     refs = args.refs or (['working'] if args.root else ['demo-base','demo-broken','demo-fixed'])
     root = (args.root or HOME/'sample').resolve()
-    history = analyze(root, refs)
+    history = analyze(root, refs, args.source_root)
     payload = json.dumps(dict(name=root.name if args.root else 'Roastery', runs=history,
                              initial=1 if not args.root and not args.refs else len(history)-1),
                          allow_nan=False).replace('<',r'\u003c')
@@ -230,7 +217,13 @@ def main():
     license_text = (HOME/'fonts/OFL.txt').read_text(encoding='utf8')
     template = template.replace('<style>', '<style>\n/*' + license_text + '*/\n' + '\n'.join(css))
     out.write_text(template.replace('/*DATA*/', "JSON.parse("+json.dumps(payload)+")"), encoding='utf8')
+    parse_failed = False
     for h in history:
+        for item in h['imports']:
+            if item['category'] == 'parse error':
+                parse_failed = True
+                print(f"{h['ref']} {item['source']}:{item['line']} · parse error · {item['target']}",
+                      file=sys.stderr)
         if h['results']:
             failed = sum(not c['ok'] for c in h['results'])
             print(h['ref'], len(h['edges']), 'modules,', failed, 'failed checks')
@@ -239,7 +232,7 @@ def main():
                   h['evidence'] + ':', h['reason'],
                   file=sys.stderr if h['evidence'] == 'Invalid' else sys.stdout)
     final = history[-1]
-    if any(h['evidence'] == 'Invalid' for h in history):
+    if parse_failed or any(h['evidence'] == 'Invalid' for h in history):
         return 2
     if args.strict and final['evidence'] == 'Missing':
         print(final['ref'], 'Missing checks.json required by --strict', file=sys.stderr)
