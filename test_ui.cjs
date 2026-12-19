@@ -9,6 +9,11 @@ const ctx = vm.createContext({
 });
 vm.runInContext(code,ctx);
 assert.match(app.innerHTML,/Unexpected · SKU-07, SKU-08, SKU-10/);
+assert.match(app.innerHTML,/CHANGED/);
+assert.match(app.innerHTML,/SKU-10/);
+vm.runInContext('pick(1);tab=2;render()',ctx);
+assert.match(app.innerHTML,/Inventory value/);
+vm.runInContext('choose(1);tab=0;render()',ctx);
 for(const action of ['tab=1;render()', 'tab=2;render()', 'tab=3;render()', 'tab=0;choose(2)', 'download()'])
  vm.runInContext(action,ctx);
 assert.doesNotMatch(app.innerHTML,/Unexpected ·/);

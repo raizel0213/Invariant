@@ -15,3 +15,6 @@ Use a full clone including tags. The fixture history is visible with git log --o
     node test_ui.cjs
 
 The first command is expected to exit 1. The second exits 0 and opens the dashboard by default at the intermediate failure when viewed. The Tea rule rejects three extra IDs. Test coverage includes equal counts with different IDs, duplicate output, invalid numbers, cyclic imports, a negative stock and a wrong total. Local checks passed. The dashboard script and Markdown export were exercised under Node with a simulated document. Chrome rendering remains unverified because the local Chromium binary was missing and the separate browser could not access the preview. The CI workflow has not run on a remote.
+
+## 0.2 — investigation view
+User feedback prompted a redesign. The impact map and rule evidence now share the main screen, with stable node ordering between revisions with unchanged imports. Rendered the generated SVG locally and revised the node order to remove a distracting crossover. Browser layout verification remains outstanding. Ran the unit suite and Node dashboard logic tests.

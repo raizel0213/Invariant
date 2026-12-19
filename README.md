@@ -1,4 +1,4 @@
-# Invariant • 0.1
+# Invariant • 0.2
 Trace a failed business rule from recorded rows to a Python source change and its potential dependents. Offline, no API keys, no package installation.
 
 ## Try it
