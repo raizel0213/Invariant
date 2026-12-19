@@ -1,8 +1,7 @@
 """Build an offline report without importing project code."""
 import base64
 import argparse
-from collections import Counter
-from decimal import Decimal
+from evidence import classify, compare_rules, evaluate, number, VERIFIED
 import difflib
 from io import BytesIO
 from tempfile import NamedTemporaryFile
@@ -15,73 +14,6 @@ import sys
 from import_resolver import decode_sources, included, resolve_imports
 
 HOME = Path(__file__).resolve().parent
-
-
-def number(v):
-    if type(v) not in (int, float) or not Decimal(str(v)).is_finite():
-        raise ValueError("finite number required")
-    return Decimal(str(v))
-
-
-def evaluate(data):
-    rows = data['rows']
-    if not isinstance(rows, list) or not rows or not data['checks']:
-        raise ValueError("empty capture")
-    results = []
-    for spec in data['checks']:
-        rule = spec['rule']
-        field = spec.get('field')
-        note = []
-        if rule == 'filter':
-            keys = [r['id'] for r in rows]
-            if len(set(keys)) != len(keys) or not all(isinstance(k, str) for k in keys):
-                raise ValueError("filter requires unique string IDs")
-            def matches(r):
-                if not all(r[k] == v for k, v in spec['where'].items()):
-                    return False
-                if 'below' in spec:
-                    a, b = spec['below']
-                    return number(r[a]) < number(r[b])
-                return True
-            expected = [r['id'] for r in rows if matches(r)]
-            actual = spec['actual']
-            if not isinstance(actual, list) or not all(isinstance(i, str) for i in actual):
-                raise ValueError("actual must contain string IDs")
-            for title, left, right in [('Unexpected', actual, expected), ('Missing', expected, actual)]:
-                delta = list((Counter(left)-Counter(right)).elements())
-                if delta:
-                    note.append(title + ' · ' + ', '.join(delta))
-            x, y = len(expected), len(actual)
-        elif rule == 'sum':
-            fields = spec['fields']
-            if not fields:
-                raise ValueError("missing fields")
-            total = Decimal(0)
-            for row in rows:
-                product = Decimal(1)
-                for k in fields:
-                    product *= number(row[k])
-                total += product
-            x, y = str(total), str(number(spec['actual']))
-            if total != Decimal(y):
-                note.append('Captured total differs from the sum of row products.')
-        elif rule in ('unique', 'range'):
-            if rule == 'unique':
-                bad = [str(k) for k, n in Counter(r[field] for r in rows).items() if n > 1]
-            else:
-                if not {'min','max'}.intersection(spec):
-                    raise ValueError("range requires min or max")
-                bad = [str(r.get('id', i)) for i, r in enumerate(rows)
-                       if ('min' in spec and number(r[field]) < number(spec['min']))
-                       or ('max' in spec and number(r[field]) > number(spec['max']))]
-            x, y = 0, len(bad)
-            if bad:
-                note.append('Violations · ' + ', '.join(bad))
-        else:
-            raise ValueError('unknown rule ' + str(rule))
-        results.append(dict(name=spec['name'], module=spec['module'], rule=rule,
-                            expected=x, actual=y, notes=note, ok=not note, spec=spec))
-    return results
 
 
 def graph(files):
@@ -123,30 +55,10 @@ def working_capture(root):
         return None
 
 
-def evidence(read_capture, files):
-    """Keep capture errors local to the snapshot, separate from source errors."""
-    try:
-        capture = read_capture()
-        if capture is None:
-            return dict(evidence='Missing', reason='No checks.json at the source root.',
-                        rows=[], results=[])
-        data = json.loads(capture)
-        json.dumps(data, allow_nan=False)
-        if not isinstance(data, dict):
-            raise ValueError('expected a JSON object with rows and checks')
-        for key in ('rows', 'checks'):
-            if not isinstance(data[key], list) or not all(isinstance(v, dict) for v in data[key]):
-                raise ValueError(f'{key} must be a list of objects')
-        results = evaluate(data)
-        for r in results:
-            if r['module'] not in files:
-                raise ValueError('unknown check module '+str(r['module']))
-        return dict(evidence='Recorded', reason='', rows=data['rows'], results=results)
-    except (ValueError, TypeError, KeyError, AttributeError, ArithmeticError,
-            OSError, subprocess.CalledProcessError, RecursionError) as error:
-        detail = f'missing field {error}' if isinstance(error, KeyError) else str(error)
-        return dict(evidence='Invalid', reason=f'checks.json — {detail}',
-                    rows=[], results=[])
+def working_blobs(root):
+    return {p.relative_to(root).as_posix(): p.read_bytes()
+            for p in root.rglob('*.py') if not p.is_symlink() and p.is_file()
+            and included(p.relative_to(root).as_posix())}
 
 
 def analyze(root, refs, source_root=None):
@@ -158,12 +70,11 @@ def analyze(root, refs, source_root=None):
     if not root.is_dir():
         raise ValueError(f'choose a Python source directory: {root}')
     history = []
+    required = set()
     old = {}
     for ref in refs:
         if ref == 'working':
-            blobs = {p.relative_to(root).as_posix(): p.read_bytes()
-                     for p in root.rglob('*.py') if not p.is_symlink() and p.is_file()
-                     and included(p.relative_to(root).as_posix())}
+            blobs = working_blobs(root)
             def read_capture():
                 return working_capture(root)
             sha, title = 'working', 'Working tree'
@@ -192,7 +103,7 @@ def analyze(root, refs, source_root=None):
         if not files and len(refs) == 1:
             raise ValueError(f'{ref}: no Python modules under {root}')
         analysis = resolve_imports(files, source_root, errors)
-        observation = evidence(read_capture, files)
+        observation = classify(read_capture, blobs, analysis['source_root'])
         changed = sorted(p for p in files.keys() | old.keys()
                          if history and old.get(p) != files.get(p))
         diff = {p:'\n'.join(difflib.unified_diff(old.get(p,'').splitlines(),
@@ -202,6 +113,10 @@ def analyze(root, refs, source_root=None):
                    title=title, **analysis, changed=changed, diff=diff, **observation)
         run['impact'] = compare(history[-1] if history else None, run, changed)
         run['affected'] = run['impact']['affected']
+        run['transitions'] = compare_rules(history[-1] if history else None, run)
+        ids = {r['id'] for r in run['results']} if run['evidence'] in VERIFIED else set()
+        run['missing_required'] = sorted(required - ids) if ids else []
+        required.update(ids)
         history.append(run)
         old = files
     if not any(h['edges'] for h in history):
@@ -215,7 +130,7 @@ def main():
     p.add_argument('--source-root', help='import base relative to project, e.g. src or .')
     p.add_argument('--refs', nargs='+', help='Git revisions in chronological order or working')
     p.add_argument('-o', default='Invariant.html')
-    p.add_argument('--strict', action='store_true', help='require final checks.json (2 if absent, 1 if checks fail)')
+    p.add_argument('--strict', action='store_true', help='require matched final evidence and all earlier verified IDs (1 failure, 2 insufficient)')
     args = p.parse_args()
     refs = args.refs or (['working'] if args.root else ['demo-base','demo-broken','demo-fixed'])
     root = (args.root or HOME/'sample').resolve()
@@ -249,20 +164,23 @@ def main():
                 parse_failed = True
                 print(f"{h['ref']} {item['source']}:{item['line']} · parse error · {item['target']}",
                       file=sys.stderr)
-        if h['results']:
-            failed = sum(not c['ok'] for c in h['results'])
-            print(h['ref'], len(h['edges']), 'modules,', failed, 'failed checks')
-        else:
-            print(h['ref'], len(h['edges']), 'modules, Structural Analysis —',
-                  h['evidence'] + ':', h['reason'],
-                  file=sys.stderr if h['evidence'] == 'Invalid' else sys.stdout)
+        print(h['ref'], len(h['edges']), 'modules,',
+              (str(sum(not c['ok'] for c in h['results'])) + ' recorded mismatches ·'
+               if h['results'] else 'Structural Analysis —'),
+              h['evidence'] + ':', h['reason'],
+              file=sys.stderr if h['evidence'] == 'Invalid' else sys.stdout)
     final = history[-1]
     if parse_failed or any(h['evidence'] == 'Invalid' for h in history):
         return 2
-    if args.strict and final['evidence'] == 'Missing':
-        print(final['ref'], 'Missing checks.json required by --strict', file=sys.stderr)
-        return 2
-    return int(args.strict and any(not c['ok'] for c in final['results']))
+    if args.strict:
+        if final['evidence'] not in VERIFIED:
+            print(final['ref'], final['evidence'], '— strict mode needs matched v1 evidence', file=sys.stderr)
+            return 2
+        if final['missing_required']:
+            print('Missing required checks:', ', '.join(final['missing_required']), file=sys.stderr)
+            return 2
+        return int(final['evidence'] == 'Verified failure')
+    return 0
 
 
 if __name__ == '__main__':
