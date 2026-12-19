@@ -94,3 +94,30 @@ class History(unittest.TestCase):
 
     def test_existing_reachability(self):
         self.assertEqual(invariant.affected({'a':['b'],'b':['a'],'c':[]}, ['b']), ['a','b'])
+
+    def test_empty_tree_and_last_deletion(self):
+        (self.root/'README').write_text('fixture')
+        a=self.commit()
+        b=self.commit(first='')
+        c=self.commit(first=None)
+        runs=invariant.analyze(self.root,[a,b,c])
+        self.assertEqual([r['impact']['phases'] for r in runs], [[],['after'],['before']])
+        self.assertEqual(runs[2]['affected'],['first.py'])
+
+    def test_sources_and_stages_align(self):
+        a=self.commit(a='import b',b='',c='import a',d='')
+        b=self.commit(a='import d',b=None,d='# change')
+        old,new=invariant.analyze(self.root,[a,b])
+        v=new['impact']
+        reached=set()
+        for name,h in [('before',old),('after',new)]:
+            t=v[name]
+            for hop,stage in enumerate(t['stages']):
+                for user in stage:
+                    reached.add(user)
+                    self.assertEqual(t['distance'][user],hop)
+                    self.assertEqual(bool(t['parents'][user]),hop>0)
+                    for parent in t['parents'][user]:
+                        self.assertIn(parent,h['edges'][user])
+                        self.assertEqual(t['distance'][parent],hop-1)
+        self.assertEqual(sorted(reached),new['affected'])

@@ -4,6 +4,9 @@ import argparse
 from collections import Counter
 from decimal import Decimal
 import difflib
+from io import BytesIO
+from tempfile import NamedTemporaryFile
+from impact import compare, trace
 import json
 from pathlib import Path
 import subprocess
@@ -87,12 +90,25 @@ def graph(files):
 
 
 def affected(edges, changes):
-    found = set(changes)
-    while True:
-        before = len(found)
-        found.update(k for k, v in edges.items() if found.intersection(v))
-        if len(found) == before:
-            return sorted(found)
+    return sorted(trace(edges, changes)['distance'])
+
+
+def read_blobs(root, ids):
+    """Request exact blob IDs in one Git process, independent of path syntax."""
+    if not ids:
+        return {}
+    raw = subprocess.check_output(['git', '-C', root, 'cat-file', '--batch'],
+                                  input=('\n'.join(ids)+'\n').encode())
+    stream = BytesIO(raw)
+    blobs = {}
+    for oid in ids:
+        header = stream.readline().split()
+        if len(header) != 3 or header[1] != b'blob' or header[0].decode() != oid:
+            raise ValueError(f'cannot read source blob {oid}')
+        blobs[oid] = stream.read(int(header[2]))
+        if stream.read(1) != b'\n':
+            raise ValueError('incomplete Git output')
+    return blobs
 
 
 def working_capture(root):
@@ -153,42 +169,43 @@ def analyze(root, refs, source_root=None):
             sha, title = 'working', 'Working tree'
         else:
             commit = git('rev-parse','--verify','--end-of-options',ref+'^{commit}').strip()
-            prefix = git('rev-parse','--show-prefix').strip()
             paths = {}
             for entry in git('ls-tree', '-rz', commit, '--', '.').split('\0'):
                 if entry:
                     meta, path = entry.split('\t', 1)
-                    paths[path] = meta.split()[0]
-            def read(p):
-                return git_bytes('cat-file','blob',commit+':'+prefix+p)
-            blobs = {p: read(p) for p, mode in paths.items()
-                     if mode.startswith('100') and included(p)}
+                    mode, _, oid = meta.split()
+                    if mode.startswith('100') and included(path):
+                        paths[path] = oid
+            contents = read_blobs(root, sorted(set(paths.values())))
+            blobs = {path: contents[oid] for path, oid in paths.items()}
 
             def read_capture():
-                if 'checks.json' not in paths:
+                info = git('ls-tree', '-z', commit, '--', 'checks.json')
+                if not info:
                     return None
-                if not paths['checks.json'].startswith('100'):
+                if not info.startswith('100'):
                     raise ValueError('expected a regular file')
-                return read('checks.json').decode()
+                return git('cat-file', 'blob', info.split()[2])
 
             sha, title = commit[:8], git('log','-1','--no-show-signature','--format=%s',commit).strip()
         files, errors = decode_sources(blobs)
-        if not files:
+        if not files and len(refs) == 1:
             raise ValueError(f'{ref}: no Python modules under {root}')
         analysis = resolve_imports(files, source_root, errors)
-        edges = analysis['edges']
         observation = evidence(read_capture, files)
         changed = sorted(p for p in files.keys() | old.keys()
-                         if old and old.get(p) != files.get(p))
+                         if history and old.get(p) != files.get(p))
         diff = {p:'\n'.join(difflib.unified_diff(old.get(p,'').splitlines(),
                     files.get(p,'').splitlines(), 'before/'+p, 'after/'+p, lineterm=''))
                 for p in changed}
-        impact = set(affected(edges, changed))
-        if history:
-            impact.update(affected(history[-1]['edges'], changed))
-        history.append(dict(sha=sha, ref=ref, title=title, **analysis, changed=changed,
-                            affected=sorted(impact), diff=diff, **observation))
+        run = dict(sha=sha, revision=sha if ref == 'working' else commit, ref=ref,
+                   title=title, **analysis, changed=changed, diff=diff, **observation)
+        run['impact'] = compare(history[-1] if history else None, run, changed)
+        run['affected'] = run['impact']['affected']
+        history.append(run)
         old = files
+    if not any(h['edges'] for h in history):
+        raise ValueError(f'no Python modules under {root}')
     return history
 
 
@@ -203,7 +220,7 @@ def main():
     refs = args.refs or (['working'] if args.root else ['demo-base','demo-broken','demo-fixed'])
     root = (args.root or HOME/'sample').resolve()
     history = analyze(root, refs, args.source_root)
-    payload = json.dumps(dict(name=root.name if args.root else 'Roastery', runs=history,
+    payload = json.dumps(dict(report_version=3, name=root.name if args.root else 'Roastery', runs=history,
                              initial=1 if not args.root and not args.refs else len(history)-1),
                          allow_nan=False).replace('<',r'\u003c')
     out = Path(args.o)
@@ -216,7 +233,15 @@ def main():
         css.append(f'@font-face{{font-family:Inter;font-weight:{weight};src:url(data:font/woff;base64,{font}) format("woff")}}')
     license_text = (HOME/'fonts/OFL.txt').read_text(encoding='utf8')
     template = template.replace('<style>', '<style>\n/*' + license_text + '*/\n' + '\n'.join(css))
-    out.write_text(template.replace('/*DATA*/', "JSON.parse("+json.dumps(payload)+")"), encoding='utf8')
+    html = template.replace('/*DATA*/', "JSON.parse("+json.dumps(payload)+")")
+    with NamedTemporaryFile('w', dir=out.parent, encoding='utf8', delete=False) as stream:
+        temp = Path(stream.name)
+        try:
+            stream.write(html)
+            stream.close()
+            temp.replace(out)
+        finally:
+            temp.unlink(missing_ok=True)
     parse_failed = False
     for h in history:
         for item in h['imports']:
