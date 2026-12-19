@@ -1,0 +1,3 @@
+# Invariant
+Use Python 3.11+ and its standard library. Keep generated dashboards self-contained and readable offline. Treat filenames, Git metadata and JSON values as untrusted text. Never execute an inspected repository. Only run sample/capture.py inside this trusted fixture.
+Preserve the distinction between static import reachability, captured data, and proven causes. Use stable row IDs. Missing evidence cannot pass a check. Include a failing example and a control for every rule. Run python3 -m unittest -v and python3 invariant.py before release. Record actual model and effort if exposed, never guess.
