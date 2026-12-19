@@ -6,7 +6,6 @@ from decimal import Decimal
 import difflib
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 
@@ -173,7 +172,7 @@ def main():
     out = Path(args.o)
     if out.suffix.lower() != '.html' or out.is_symlink():
         raise ValueError('choose an HTML output path')
-    out.write_text((HOME/'view.html.in').read_text(encoding='utf8').replace('/*DATA*/',payload), encoding='utf8')
+    out.write_text((HOME/'view.html.in').read_text(encoding='utf8').replace('/*DATA*/',"JSON.parse("+json.dumps(payload)+")"), encoding='utf8')
     for h in history:
         failed = sum(not c['ok'] for c in h['results'])
         print(h['ref'], len(h['edges']), 'modules,', failed, 'failed checks')
