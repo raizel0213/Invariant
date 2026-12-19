@@ -1,4 +1,4 @@
-# Invariant • 0.3
+# Invariant • 0.4
 Trace a failed business rule from recorded rows to a Python source change and its potential dependents. Offline, no API keys, no package installation.
 
 ## Try it
@@ -34,3 +34,6 @@ Range and unique expect zero violations. The demo uses a synthetic roastery fixt
 
 ## Limits
 The map follows static absolute imports within one Python root. Relative and dynamic imports, package versions and runtime calls are outside this version. Import diagnostics flag possible external packages for review. Impact is an estimate from both import graphs. The dashboard displays recorded inputs and source diffs, not runtime data lineage. Avoid sharing reports containing secrets or personal data. Review exported Markdown before publishing. Use small trusted local repositories and UTF-8 files. The demo's failure was deliberately introduced. No customer data is included.
+
+## Replay the impact
+In demo-broken, click Explode and then Replay impact. Pause or drag the timeline to follow filters.py through inventory.py, summary.py and capture.py. Highlighted arrows reverse during replay to follow callers. The static graph estimates potential impact. The recorded rule results show what actually failed. The floating crystal and layers are decorative. Select Assemble to close them or reset the camera with 0 while the map has focus.

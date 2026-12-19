@@ -21,3 +21,6 @@ User feedback prompted a redesign. The impact map and rule evidence now share th
 
 ## 0.3 — 3D impact explorer
 Implemented a perspective camera with depth ordering and projected faces, a manual 2D switch, optional orbit animation, module inspection and a compact layout. Included Inter subsets with the SIL Open Font License for offline use. Verified desktop and phone SVG output with librsvg. Extended the Node tests to check 16 camera views, zoom limits, reset, flat mode and inspection. No full browser validation in this environment.
+
+## 0.4 — Interactive impact replay
+Added reverse import traversal, timeline controls and an exploded module view. Tested playback, pause, scrubbing, layer separation, reset and the unchanged baseline using the Node VM harness. Rendered sample SVG frames separately with librsvg. Browser interaction and physical laptop performance remain unverified. Model and reasoning setting were unavailable.

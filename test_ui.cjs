@@ -46,3 +46,25 @@ for(let j=0;j<16;j++){
  assert.doesNotMatch(world.innerHTML,/NaN|Infinity/);
 }
 console.log('Camera, module selection, flat mode and mobile projection passed');
+
+execute("window.innerWidth=1366;choose(1);resetView()")
+assert.equal(execute("JSON.stringify([...levels(run())])"),JSON.stringify([['filters.py',0],['inventory.py',1],['summary.py',2],['capture.py',3]]))
+execute('toggleReplay();animateScene(70)')
+assert.ok(execute('playing&&replay>0'))
+execute('toggleReplay();scrub(.5)')
+assert.match(world.innerHTML,/r="23"/)
+assert.equal(execute('playing'),false)
+execute('scrub(2.2)')
+assert.match(execute('stage(run())'),/summary.py/)
+execute('toggleReplay();for(let t=140;t<4000;t+=70)animateScene(t)')
+assert.equal(execute('playing'),false)
+assert.equal(execute('replay'),4)
+execute('explode();for(let t=4100;t<5100;t+=70)animateScene(t)')
+assert.match(world.innerHTML,/rotate\(-20\)/)
+execute('explode();for(let t=5200;t<6200;t+=70)animateScene(t)')
+assert.equal(execute('split'),0)
+execute('resetView();paint()')
+assert.equal(world.innerHTML,home)
+execute('choose(0);toggleReplay()')
+assert.equal(execute('playing'),false)
+console.log('Replay, scrub, exploded view, reset and no-change control passed')

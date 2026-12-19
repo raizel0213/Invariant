@@ -77,6 +77,23 @@ dialog h2{margin-bottom:16px}dialog p{color:#c6d2e8}dialog::backdrop{background:
 @media(max-height:810px) and (min-width:970px){.bar{height:54px}.title{margin:12px 0}.scene{min-height:324px}.rule{padding:10px 14px}.section{padding:12px 16px}.stats{margin:8px 0}.hist{padding:10px 16px;margin-top:12px}.track{margin-top:7px}.track button{padding:7px 12px}.stats>div{padding:6px 12px}}
 @media(max-width:969px){.layout{grid-template-columns:1fr}.scene{min-height:0;aspect-ratio:2}.wide{display:none}.bar{gap:8px}.title{gap:10px}.rule{padding:12px}.mapbox{display:block}}
 @media(max-width:680px){.crumb,.split,nav svg,.legend .grow,.legend small{display:none}.title{margin:13px 0}.title>.grow{display:none}nav{width:100%;justify-content:space-between}nav button{padding:7px;gap:0;font-size:12px}.brand{font-size:18px}.bar{height:56px}.bar button{padding:8px}.bar .primary{font-size:12px}.bar .ghost{font-size:0;gap:0}.scene{aspect-ratio:.86}.maphead{padding:9px 8px 0}.maphead .kicker{font-size:9px}.tools{gap:1px}.tools button{padding:5px}.legend{padding:0 9px 10px;gap:10px;font-size:11px}.hist{padding:12px}.track button{min-width:155px;padding:9px}.track .mono{display:none}h1{font-size:21px}.layout{gap:12px}.section{padding:13px}.content{padding:12px}}
+.transport{display:flex;align-items:center;gap:18px;padding:11px 16px;background:linear-gradient(100deg,#151e37,#0e1628);border-top:1px solid #273652}
+.transport button{font-size:12px;font-weight:600;padding:9px 13px}
+.transport .trace{min-width:132px;color:#e7deff;border-color:#605695;background:linear-gradient(120deg,#413574,#292343)}
+.transport button:hover,#explode[aria-pressed=true]{border-color:#a891ff;background:#392d66}
+.transport button:disabled{opacity:.45;cursor:default}
+#caption{font:11px/1.4 monospace;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#c4d4ec}
+#seek{width:100%;accent-color:#af99ff;display:block;margin:2px 0 0;height:13px;cursor:pointer}
+@keyframes radar{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.32);opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+@keyframes sweep{to{stroke-dashoffset:-124}}
+@keyframes ignite{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.radar{animation:radar 3s ease-out infinite}
+.sweep{animation:sweep 4s linear infinite}
+.float{animation:bob 4s ease-in-out infinite}
+.arrive{animation:ignite .68s ease-out both}
+@media(prefers-reduced-motion:reduce){.sweep,.float,.radar,.arrive{animation:none}}
+@media(max-width:680px){.transport{gap:8px;padding:10px;flex-wrap:wrap;justify-content:space-between}.transport .grow{order:3;flex-basis:100%}}
 </style></head><body>
 <header><div class="bar">
 <svg width="32" height="36" viewBox="0 0 40 40" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.3">
@@ -85,14 +102,14 @@ dialog h2{margin-bottom:16px}dialog p{color:#c6d2e8}dialog::backdrop{background:
 <div class="grow"></div><button class="ghost" onclick="document.getElementById('help').showModal()" aria-label="Guide"><svg width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="9" cy="9" r="7.5"/><path d="M6.7 7a2.3 2.3 0 1 1 3.7 1.8Q9 9.5 9 11m0 1v1.5"/></svg>Guide</button>
 <button class="primary" onclick="download()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg>Export report</button>
 </div></header><main id="app"></main>
-<dialog id="help"><h2>Investigate a regression</h2><p>Choose a snapshot to compare recorded results against the rules. In the bundled Roastery example, start at demo-broken, inspect Tea replenishment, then select demo-fixed.</p><p>Drag to orbit the map or use the arrow keys while focused. Zoom with + and −. Reset with 0. Switch to 2D for a flat view. Arrows point from a Python module to its imports. Click a node to see its direct relationships. Impact follows imports backwards and includes changed files. This shows where to review, not proof of a cause.</p><p>Data shows the recorded inputs. A filter compares IDs including duplicates. Range and uniqueness count violations. Sum compares a captured total with a fresh calculation.</p><p>Use the Python CLI included in the release to analyze another project. This offline file displays a snapshot and does not read your disk.</p><button class="primary" onclick="help.close()">Close guide</button></dialog>
+<dialog id="help"><h2>Investigate a regression</h2><p>Choose a snapshot to compare recorded results against the rules. In the bundled Roastery example, start at demo-broken, inspect Tea replenishment, then select demo-fixed.</p><p>Replay impact starts at the changed modules and travels one step at a time to modules that import them. Scrub the timeline to inspect each hop. Explode splits each module into a lid, crystal and base. This is a visual effect. Drag to orbit the map or use the arrow keys while focused. Zoom with + and −. Reset with 0. Switch to 2D for a flat view. Arrows point to imports. During replay, highlighted arrows reverse to show potential impact. Click a node to see its direct relationships. Impact follows imports backwards and includes changed files. This shows where to review, not proof of a cause.</p><p>Data shows the recorded inputs. A filter compares IDs including duplicates. Range and uniqueness count violations. Sum compares a captured total with a fresh calculation.</p><p>Use the Python CLI included in the release to analyze another project. This offline file displays a snapshot and does not read your disk.</p><button class="primary" onclick="help.close()">Close guide</button></dialog>
 <script>
 const data=/*DATA*/;
 const $=id=>document.getElementById(id), e=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let idx=data.initial, tab=0, selected=0, focusFile='', fileList=[]
 const run=()=>data.runs[idx], failures=h=>h.results.filter(c=>!c.ok).length
-function choose(i){idx=i; selected=Math.max(0,run().results.findIndex(c=>!c.ok));focusFile='';render()}
-function pick(i){selected=i;focusFile='';if(tab!==2)tab=0;render()}
+function choose(i){clearTrace();idx=i; selected=Math.max(0,run().results.findIndex(c=>!c.ok));focusFile='';render()}
+function pick(i){clearTrace();selected=i;focusFile='';if(tab!==2)tab=0;render()}
 
 const paths={
  map:'M12 2 2 8l10 6 10-6zM2 12l10 6 10-6M2 16l10 6 10-6',
@@ -107,7 +124,7 @@ const paths={
  expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6'
 }
 function glyph(k,size=17){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="${paths[k]}"/></svg>`}
-let yaw=0,tilt=.53,zoom=1,flat=false,spinning=false,drag=null,suppress=false,frame=0
+let yaw=0,tilt=.53,zoom=1,flat=false,spinning=false,drag=null,suppress=false
 const mobile=()=>typeof window!=='undefined'&&window.innerWidth<=680
 const themes=[
  ['#7d9cff','#bcdcff','#314c95','#142650'],
@@ -121,6 +138,107 @@ const palette=themes.map(([a,b,c,d],i)=>`
 <linearGradient id="l${i}" x2="1" y2="1"><stop stop-color="${a}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>
 <linearGradient id="r${i}" x1="1" y1="1" x2="0" y2="0"><stop stop-color="${c}"/><stop offset=".55" stop-color="${d}"/><stop offset="1" stop-color="${a}"/></linearGradient>
 <linearGradient id="t${i}" x2="1" y2=".75"><stop stop-color="${b}"/><stop offset=".56" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')
+
+// Each level represents one reverse import hop, not runtime execution.
+function levels(h){
+ const distance=new Map(h.changed.filter(n=>Object.hasOwn(h.edges,n)).map(n=>[n,0]))
+ const parents=new Map(Object.keys(h.edges).map(n=>[n,[]]))
+ for(const [n,imports] of Object.entries(h.edges))for(const target of imports)parents.get(target)?.push(n)
+ for(const [n,d] of distance)for(const parent of parents.get(n))if(!distance.has(parent))distance.set(parent,d+1)
+ return distance
+}
+let replay=-1,playing=false,split=0,opened=false,last=0,request=0
+const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
+const clamp=x=>Math.max(0,Math.min(1,x))
+const ease=x=>.5-.5*Math.cos(Math.PI*clamp(x))
+function reach(h){return Math.max(0,...levels(h).values())}
+function stage(h){
+ const d=levels(h),depth=Math.max(0,...d.values()),k=Math.min(depth,Math.floor(Math.max(0,replay)))
+ const list=[...d].filter(([n,i])=>i===k).map(([n])=>n)
+ if(!d.size)return 'No changed modules in this map'
+ if(replay<0)return d.size+' modules in the current impact path'
+ if(replay>=depth+1)return 'Trace complete · '+d.size+' modules'
+ return (k===0?'Changed':'Hop '+k)+' · '+list.join(', ')
+}
+function transport(h){
+ const max=reach(h)+1,disabled=levels(h).size?'':'disabled'
+ return `<div class="transport">
+ <button class="trace" id="replayBtn" onclick="toggleReplay()" ${disabled}>${glyph(playing?'pause':'play',15)}${playing?'Pause':replay<0||replay>=max?'Replay impact':'Resume'}</button>
+ <div class="grow"><div id="caption">${e(stage(h))}</div><input aria-label="Impact replay position" type="range" id="seek" min="0" max="${max}" step="0.01" value="${Math.max(0,replay)}" ${disabled} oninput="scrub(this.value)"></div>
+ <button id="explode" aria-pressed="${opened}" onclick="explode()">${glyph('map',16)} ${opened?'Assemble':'Explode'}</button>
+ </div>`
+}
+function schedule(){
+ if(!request&&typeof requestAnimationFrame==='function')request=requestAnimationFrame(animateScene)
+}
+function animateScene(t){
+ request=0
+ if(tab!==0)return
+ const dt=Math.min(90,t-last)
+ if(dt>=50){
+  last=t
+  const dest=opened?1:0
+  if(split!==dest)split=dest?Math.min(1,split+dt/720):Math.max(0,split-dt/720)
+  if(playing){
+   replay=Math.min(reach(run())+1,replay+dt/1470)
+   if(replay>=reach(run())+1){playing=false;render()}
+   else{
+    $('seek').value=replay
+    $('caption').textContent=stage(run())
+   }
+  }
+  if(spinning)yaw+=dt*.00032
+  paint()
+ }
+ if(playing||spinning||split!==(opened?1:0))schedule()
+}
+function toggleReplay(){
+ if(!levels(run()).size)return
+ if(!playing&&(replay<0||replay>=reach(run())+1))replay=0
+ playing=!playing;spinning=false;focusFile=''
+ yaw=0;tilt=.53;zoom=1
+ render();schedule()
+}
+function scrub(v){
+ if(spinning){
+  const btn=document.querySelector('[aria-label="Pause orbit"]')
+  if(btn){btn.classList.remove('on');btn.title='Orbit map';btn.setAttribute('aria-label',btn.title);btn.innerHTML=glyph('play',16)}
+ }
+ replay=Number(v);playing=spinning=false;focusFile=''
+ if(document.querySelector){
+  const pop=document.querySelector('.popup');if(pop)pop.remove()
+ }
+ $('replayBtn').innerHTML=glyph('play',15)+(replay>=reach(run())+1?'Replay impact':'Resume')
+ $('caption').textContent=stage(run());paint()
+}
+function explode(){
+ if(flat){flat=false;yaw=0;tilt=.53;zoom=1}
+ focusFile='';opened=!opened
+ if(reduced)split=opened?1:0
+ render();schedule()
+}
+function clearTrace(){playing=false;replay=-1}
+function packet(x,y,a,b,c,d,u,v,p,color){
+ // Travel from import target to its caller along the actual cubic arc.
+ const coord=(q,r,s,t,z)=>q*z**3+3*r*z*z*(1-z)+3*s*z*(1-z)**2+t*(1-z)**3
+ return Array.from({length:9},(_,j)=>{
+  const z=clamp(p-j*.015),cx=coord(x,a,c,u,z),cy=coord(y,b,d,v,z)
+  return `<g transform="translate(${cx} ${cy})" opacity="${1-j*.11}" stroke="none">${j?'':`<circle r="23" fill="url(#a3)"/><circle r="9" fill="${color}" opacity=".45"/>`}<circle r="${5-j*.46}" fill="${j?color:'#fff'}"/></g>`
+ }).join('')
+}
+function crystal(t,phase,light,col){
+ const points=Array.from({length:5},(_,j)=>{
+  const a=phase+j*Math.PI*.4
+  return [Math.cos(a)*17,Math.sin(a)*7]
+ })
+ const faces=points.map(([x,y],j)=>{
+  const [u,v]=points[(j+1)%5]
+  return {z:y+v,code:`<path d="M0 -22L${x} ${y} 0 21 ${u} ${v}Z" fill="url(#l${t})" stroke="${light}" stroke-width="1"/><path d="M0 -22L${x} ${y} ${u} ${v}Z" fill="url(#t${t})" stroke="${light}" stroke-width=".8"/>`}
+ })
+ return `<circle r="53" fill="url(#a${t})"/>${faces.sort((a,b)=>a.z-b.z).map(f=>f.code).join('')}<ellipse rx="30" ry="9" fill="none" stroke="${col}" transform="rotate(-20)" stroke-width="1.7"/>`
+}
+
+
 function arrange(h,W,H){
  const names=Object.keys(h.edges),columns=[],seen=new Set()
  while(seen.size<names.length){
@@ -146,7 +264,9 @@ function arrange(h,W,H){
 }
 function draw(h,focus){
  const names=Object.keys(h.edges),tiny=mobile(),W=tiny?600:Math.max(948,names.length>12?names.length*75:0),H=tiny?Math.max(710,Math.ceil(names.length/2)*160+80):Math.max(460,names.length>7?names.length*86:0)
- const points=arrange(h,W,H),ca=Math.cos(yaw),sa=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt)
+ const dist=levels(h),trace=replay>=0,cut=flat?0:ease(split),swing=trace&&!flat&&!reduced?.13*Math.sin(2*Math.PI*replay/(reach(h)+1)):0
+ const camera=yaw+swing
+ const points=arrange(h,W,H),ca=Math.cos(camera),sa=Math.sin(camera),ct=Math.cos(tilt),st=Math.sin(tilt)
  const round=v=>Math.round(v*10)/10
  function project(x,y,z){
   const u=x*ca-z*sa,v=x*sa+z*ca,depth=v*ct+y*st,s=zoom*1700/(1700-depth)
@@ -184,21 +304,26 @@ function draw(h,focus){
  }
  for(const n of names)for(const target of h.edges[n]){
   const [x,y]=pos[n],[u,v]=pos[target],bright=active.has(n)&&active.has(target)
+  const connected=dist.has(target)&&dist.get(n)===dist.get(target)+1
+  const transit=connected?replay-dist.get(target):-1
   const color=bright?(type[target]===2?'#fa8d9a':'#ad8aff'):'#628bd6'
   const skip=Math.abs(points[n][0]-points[target][0])>W*.49
   const drop=skip&&!tiny?H*.54*Math.cos(yaw):0
   const a=x+(u-x)*.35,b=y+drop,c=u-(u-x)*.35,d=v+drop
   const line=`M${x} ${y} C${a} ${b} ${c} ${d} ${u} ${v}`
   const mx=(x+3*a+3*c+u)/8,my=(y+3*b+3*d+v)/8,angle=Math.atan2(v+d-b-y,u+c-a-x)*180/Math.PI
-  links+=`<g fill="none" stroke="${color}" opacity="${bright?1:.77}"><path d="${line}" stroke-width="${bright?10:6}" opacity=".09"/><path d="${line}" stroke-width="${bright?2.4:1.45}"/>
-  ${bright&&!flat?`<path d="${line}" stroke="#fff" stroke-width="2.3" stroke-dasharray="7 98" stroke-linecap="round" class="flow"/>`:''}
-  <path d="M-5 -5 1 0 -5 5" transform="translate(${mx} ${my}) rotate(${angle})" stroke-width="2.8" stroke-linecap="round"/></g>`
+  links+=`<g fill="none" stroke="${color}" opacity="${trace&&(!connected||transit<0)?.2:bright?1:.77}"><path d="${line}" stroke-width="${bright?10:6}" opacity=".09"/><path d="${line}" stroke-width="${bright?2.4:1.45}"/>
+  ${bright&&!flat&&!trace?`<path d="${line}" stroke="#fff" stroke-width="2.3" stroke-dasharray="7 98" stroke-linecap="round" class="flow"/>`:''}
+  <path d="M-5 -5 1 0 -5 5" transform="translate(${mx} ${my}) rotate(${angle+(trace&&connected?180:0)})" stroke-width="2.8" stroke-linecap="round"/>${trace&&transit>=0&&transit<=1?packet(x,y,a,b,c,d,u,v,ease(transit),color):''}</g>`
  }
  const ordered=names.slice().sort((a,b)=>pos[a][2]-pos[b][2])
  for(const n of ordered){
   const [x,y,,scale]=pos[n],id=names.indexOf(n),t=type[n],col=themes[t][0],light=themes[t][1],picked=n===focus
-  const s=Math.max(.72,Math.min(1.42,scale))*(picked?1.16:1)*(tiny?1.03:1)
-  const a=yaw+.11
+  const hop=dist.get(n),seen=!trace||hop!==undefined&&replay>=hop
+  const now=trace&&seen&&replay-hop<1
+  const pulse=now&&!reduced?Math.sin((replay-hop)*Math.PI):0
+  const s=(1+.1*pulse)*(1-.115*cut)*Math.max(.72,Math.min(1.42,scale))*(picked?1.16:1)*(tiny?1.03:1)
+  const a=camera+.11+cut*.36
   const corners=[0,1,2,3].map(i=>[Math.cos(a+i*Math.PI/2)*39,Math.sin(a+i*Math.PI/2)*39])
   const vertex=(i,height)=>[round(corners[i%4][0]),round(corners[i%4][1]*st-height*ct)].join(',')
   const face=(ht)=>[0,1,2,3].map(i=>vertex(i,ht)).join(' ')
@@ -210,21 +335,26 @@ function draw(h,focus){
   ${mini?'':`<polygon points="${face(top)}" transform="translate(0 ${-top*ct*.43}) scale(.57)" fill="none" stroke="white" stroke-width="2" opacity=".85"/>`}</g>`
   const label=n.length>19?'…'+n.slice(-18):n
   const w=Math.max(98,label.length*9+22)
-  nodes+=`<g transform="translate(${x} ${y})" class="node" tabindex="0" role="button" aria-label="${e(n)}" onkeydown="if(event.key==='Enter')inspect(${id})" onclick="inspect(${id})"><title>${e(n)}</title>
+  nodes+=`<g transform="translate(${x} ${y})" opacity="${seen?1:.32}" class="node" tabindex="0" role="button" aria-label="${e(n)}" onkeydown="if(event.key==='Enter')inspect(${id})" onclick="inspect(${id})"><title>${e(n)}</title>
   <g transform="scale(${s})">
+  ${now?`<ellipse rx="${51+18*pulse}" ry="${27+11*pulse}" cy="16" stroke="#c7f7ff" fill="none" stroke-width="2.2"/>`:''}
   <circle class="halo" r="${picked?100:78}" fill="url(#a${t})" opacity="${picked?.88:.5}"/>
   ${flat?`<circle r="30" stroke="${col}" stroke-width="2.5" fill="#132440"/><circle r="13" fill="${col}"/>`:`
   <ellipse cy="${round(44*ct)}" rx="70" ry="${round(55*st)}" fill="url(#a${t})"/>
   ${picked?`<ellipse cy="${round(37*ct)}" rx="62" ry="${round(62*st)}" fill="none" stroke="${col}" opacity=".5" stroke-dasharray="4 5"/>`:''}
   ${block(-24,-29,true)}
   <polygon points="${face(-21)}" fill="#0d1631" stroke="${col}" stroke-width="1.5"/>
-  ${block(29,-12)}
-  <circle cx="${vertex(1,29).split(',')[0]}" cy="${vertex(1,29).split(',')[1]}" r="2" fill="white"/>
+  ${picked&&!trace?`<g transform="translate(0 25)"><ellipse class="radar" rx="54" ry="${round(47*st)}" stroke="${light}" fill="none" opacity=".4"/><ellipse class="sweep" rx="65" ry="${round(65*st)}" stroke="${light}" fill="none" stroke-width="2" stroke-dasharray="24 100"/></g>`:''}
+  <g class="${picked&&!trace&&!spinning&&!drag?'float':''}">
+  ${cut>0?`<g opacity="${cut}"><path d="M-26 -25V22M26 -25V22" stroke="${light}" stroke-dasharray="2 4"/><g transform="translate(0 -3) scale(${cut})">${crystal(t,camera+cut*2.1+replay*.5,light,col)}</g></g>`:''}
+  ${block(29+13*cut,-12+47*cut)}
+  <g transform="translate(0 ${-13*cut*ct})">
+  <circle cx="${vertex(1,29).split(',')[0]}" cy="${vertex(1,29).split(',')[1]}" r="2" fill="white"/></g></g>
   `}</g>
   <g transform="translate(0 ${Math.round(s*(flat?47:60))}) scale(${tiny?1.18:1})">
   <rect x="${-w/2}" y="-14" width="${w}" height="28" fill="#0b1426" rx="7" stroke="${col}" stroke-opacity="${picked?.96:.32}"/>
   <text text-anchor="middle" y="5" font-size="15" font-weight="bold" fill="${picked?light:'#e0eaff'}">${e(label)}</text></g>
-  ${h.changed.includes(n)?`<text y="${-Math.round(s*56)}" text-anchor="middle" fill="${light}" font-size="12" letter-spacing="1.8">CHANGED</text>`:''}
+  ${h.changed.includes(n)?`<text y="${-Math.round(s*(56+12*cut))}" text-anchor="middle" fill="${light}" font-size="12" letter-spacing="1.8">CHANGED</text>`:''}
   </g>`
  }
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="monospace" tabindex="0" aria-label="Module graph. Drag to rotate, use plus and minus to zoom." onpointerdown="startDrag(event)" onpointermove="moveDrag(event)" onpointerup="stopDrag(event)" onpointercancel="stopDrag(event)" onkeydown="keys(event)" onwheel="wheel(event)">
@@ -240,18 +370,13 @@ function paint(){
  const markup=draw(run(),focusFile||run().results[selected].module)
  world.innerHTML=markup.split('<g id="world">')[1].split('</g></svg>').slice(0,-1).join('</g></svg>')
 }
-function tick(t){
- if(!spinning||tab!==0)return
- if(t-frame>58){yaw+=.018;frame=t;paint()}
- requestAnimationFrame(tick)
-}
 function orbit(){
- spinning=!spinning
+ clearTrace();spinning=!spinning
  if(spinning)flat=false
  render()
- if(spinning)requestAnimationFrame(tick)
+ if(spinning)schedule()
 }
-function resetView(){yaw=0;tilt=.53;zoom=1;spinning=false;focusFile='';render()}
+function resetView(){clearTrace();opened=false;split=0;yaw=0;tilt=.53;zoom=1;spinning=false;focusFile='';render()}
 function magnify(delta){zoom=Math.min(2.25,Math.max(.58,zoom+delta));paint()}
 function startDrag(ev){
  suppress=false
@@ -264,7 +389,7 @@ function moveDrag(ev){
  if(!suppress&&Math.hypot(dx,dy)<5)return
  suppress=true
  ev.currentTarget.setPointerCapture(ev.pointerId)
- spinning=false
+ spinning=playing=false
  yaw=drag.yaw+dx*.009
  tilt=Math.max(.22,Math.min(1.25,drag.tilt+dy*.006))
  if(!drag.pending){drag.pending=true;requestAnimationFrame(()=>{if(drag)drag.pending=false;paint()})}
@@ -281,7 +406,7 @@ function keys(ev){
 function wheel(ev){if(ev.ctrlKey||ev.metaKey)return;ev.preventDefault();magnify(ev.deltaY<0?.075:-.075)}
 function inspect(i){
  if(suppress)return
- focusFile=fileList[i];spinning=false
+ clearTrace();focusFile=fileList[i];spinning=false
  const j=run().results.findIndex(r=>r.module===focusFile)
  if(j!==-1)selected=j
  render()
@@ -295,7 +420,7 @@ function graph(h,f){
  ${tool(spinning?'Pause orbit':'Orbit map','orbit()',spinning?'pause':'play',spinning)}
  ${tool('Zoom out','magnify(-.14)','minus')}${tool('Zoom in','magnify(.14)','plus')}${tool('Reset camera','resetView()','reset')}
  </div></div><div class="scene">${draw(h,f)}${popup}</div>
- <div class="legend">${legend(h.results.some(r=>!r.ok&&h.changed.includes(r.module))?2:4,'Changed')}${legend(1,'Dependent')}${legend(0,'Unchanged')}<span class="grow"></span><small>${flat?'Select a module':'Drag to orbit · Scroll to zoom'}</small></div>`
+ <div class="legend">${legend(h.results.some(r=>!r.ok&&h.changed.includes(r.module))?2:4,'Changed')}${legend(1,'Dependent')}${legend(0,'Unchanged')}<span class="grow"></span><small>${flat?'Select a module':'Drag to orbit · Scroll to zoom'}</small></div>${transport(h)}`
 }
 function pane(h,c){
  const f=focusFile||c.module
@@ -315,7 +440,7 @@ function icon(pass){
 function render(){
  const h=run(),r=h.results,c=r[selected],n=failures(h)
  fileList=Object.keys(h.edges)
- if(tab!==0)spinning=false
+ if(tab!==0){spinning=false;clearTrace();split=opened?1:0}
  const tabs=['Impact map','Changes','Data','Imports'].map((label,i)=>`<button class="${i===tab?'on':''}" onclick="tab=${i};render()">${glyph(['map','diff','table','imports'][i],16)}${label}</button>`).join('')
  const rules=r.map((x,i)=>`<button class="rule ${selected===i?'on':''} ${x.ok?'':'no'}" onclick="pick(${i})">${icon(x.ok)}<span class="grow" style="overflow-wrap:anywhere">${e(x.name)}</span><code>${e(x.module)}</code></button>`).join('')
  const track=data.runs.map((s,i)=>`<button class="${idx===i?'on':''}" title="${e(s.title)}" onclick="choose(${i})">${icon(!failures(s))}<span class="grow"><strong>${e(s.ref)}</strong><small>${failures(s)?failures(s)+' failed':'All checks passed'}</small></span><span class="mono muted">${e(s.sha)}</span></button>`).join('')
@@ -333,7 +458,7 @@ function render(){
  ${c.notes.map(t=>`<p>${e(t)}</p>`).join('')||'<p>Recorded values satisfy this rule.</p>'}
  <button class="link" onclick="tab=2;render()">Inspect inputs ${glyph('next',16)}</button></div></aside></div>
  <section class="panel hist"><div class="between"><h2>Revision history</h2><small class="wide">${e(h.title)}</small></div><div class="track">${track}</div></section>
- <footer>Invariant 0.3 &nbsp; · &nbsp; Offline snapshot &nbsp; · &nbsp; Arrows show imports. Impact is estimated from static dependencies.</footer>`
+ <footer>Invariant 0.4 &nbsp; · &nbsp; Offline snapshot &nbsp; · &nbsp; Replay follows potential impact through static imports.</footer>`
 }
 if(typeof window!=='undefined')window.addEventListener('resize',()=>{if(tab===0)render()})
 
@@ -343,4 +468,9 @@ function download(){
  a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='invariant-'+h.sha+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 choose(idx)
+if(typeof window!=='undefined'&&!reduced){
+ document.querySelectorAll('.node').forEach((node,i)=>{
+  node.animate([{opacity:0},{opacity:1}],{duration:540,delay:i*75,fill:'backwards'})
+ })
+}
 </script></body></html>
