@@ -122,3 +122,15 @@ This is a synthetic six-commit example, separate from the original demonstration
 Select deletion, then checkout.py. The previous path starts at shipping/legacy.py, continues through orders/service.py and ends at checkout.py. Switching to Current removes the deleted node. The unresolved import is visible in the warning. Recovery reconnects shipping rates. These are static source changes with no business capture or verified runtime outcome.
 
 See [the historical contract](docs/HISTORY.md) for the algorithm and [the evidence ledger](docs/CODEX-EVIDENCE.md) for measured limitations.
+
+## Find a module and follow its connections
+
+On Impact map, press **Ctrl K** (Command K on macOS) or use **Find module**. Type a filename, project-relative path or dotted package name. Use ↑ and ↓ to cycle through matches, Enter to inspect and Escape to clear. The results follow the selected map view. Switch to Comparison or Previous to find a deleted module. Hover over a node or focus it by keyboard to preview its full path and the number of visible incident connections. That count includes historical edges in Comparison. It is independent of the affected count.
+
+Maps with more than twelve identities across the selected history wrap into rows. Every position is a display choice. Follow arrows and inspect the labelled hops for dependency direction. Above 60 identities, the map uses compact markers and displays full names on demand. Select Explode for detailed geometry. Reset camera (0 on the graph) restores the default fit. Choosing a revision keeps the current orientation. The Reduced and Off settings both make replay and assembly immediate. Auto follows the system preference.
+
+For the verified synthetic walkthrough, run the following command in the trusted checkout.
+
+    python3 demo_evidence.py -o Invariant-Refined.html
+
+Select regression, find summary.py and expand a previous or current hop. Choose Focus path and then Restore full graph. In stale, open Evidence inspector to see the source mismatch. Recheck and recovery establish the comparable pair. See [pre-M5 measurements](docs/PERFORMANCE.md) for the scope of browser testing.
