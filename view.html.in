@@ -227,6 +227,19 @@ function stage(h){
 }
 const edgeKey=(a,b)=>JSON.stringify([a,b])
 const layouts=new Map()
+const labelSets=new WeakMap()
+const lookup=new WeakMap()
+function importIndex(h){
+ if(!lookup.has(h)){
+  const sites=new Map()
+  for(const r of h.imports)if(r.category.endsWith(' local')){
+   const key=edgeKey(r.source,r.target)
+   if(!sites.has(key))sites.set(key,r)
+  }
+  lookup.set(h,sites)
+ }
+ return lookup.get(h)
+}
 const universe=Object.create(null)
 for(const h of data.runs)for(const [name,imports] of Object.entries(h.edges))
  if(!universe[name])universe[name]=imports
@@ -244,7 +257,12 @@ function prepare(h){
   return trace.stages.map((nodes,hop)=>({mode,trace,nodes,hop}))
  })
  const affected=side==='compare'?h.affected:Object.keys(v[side].distance)
- scene={...h,edges,affected,labels:moduleLabels(edges,fileList),
+ if(!labelSets.has(h))labelSets.set(h,new Map())
+ const sets=labelSets.get(h)
+ if(!sets.has(side))sets.set(side,moduleLabels(edges,fileList))
+ const ids=new Map(fileList.map((name,i)=>[name,i]))
+ const connections=fileList.flatMap(n=>edges[n].map(target=>({n,target,key:edgeKey(n,target)})))
+ scene={...h,edges,affected,labels:sets.get(side),ids,connections,
   failures:new Set(h.results.filter(r=>r.status==='Verified failure').map(r=>r.module)),
   added:new Set(v.relations.added.map(e=>edgeKey(...e))),
   removed:new Set(v.relations.removed.map(e=>edgeKey(...e)))}
@@ -264,7 +282,7 @@ function switchSide(s){clearSelection();side=s;render()}
 function setMotion(value){
  motion=value;reduced=value==='off'||(value==='auto'&&!!preference?.matches)
  if(document.documentElement)document.documentElement.dataset.still=reduced?'yes':'no'
- if(reduced){spinning=playing=false;split=opened?1:0;document.getAnimations?.().forEach(a=>a.cancel())}
+ if(reduced){if(request)cancelAnimationFrame(request);request=0;spinning=playing=false;split=opened?1:0;document.getAnimations?.().forEach(a=>a.cancel())}
  render()
 }
 preference?.addEventListener?.('change',()=>{if(motion==='auto')setMotion('auto')})
@@ -310,7 +328,7 @@ function pathCard(s,n){
  const path=route(s,n),h=snapshot(s)
  if(!path.length)return ''
  const steps=path.slice(1).map((user,i)=>{
-  const proof=h.imports.find(r=>r.source===user&&r.target===path[i]&&r.category.endsWith(' local'))
+  const proof=importIndex(h).get(edgeKey(user,path[i]))
   return `<details><summary>${i+1} · ${e(scene.labels.get(user))}${proof?':'+proof.line:''}</summary>
    <p>${e(user)} imports ${e(path[i])}</p><code>${e(proof?.statement||'No source site available')}</code>
    <button class="link" onclick="inspectPath('${s}',${i})">Inspect dependency</button></details>`
@@ -381,7 +399,7 @@ function schedule(){
 }
 function animateScene(t){
  request=0
- if(tab!==0)return
+ if(tab!==0||document.hidden)return
  const previousStep=Math.floor(replay),wasSplitting=split!==Number(opened)
  const dt=Math.min(fileList.length>60?360:90,t-last)
  if(dt>=(fileList.length>60?85:50)){
@@ -390,7 +408,7 @@ function animateScene(t){
   if(split!==dest)split=dest?Math.min(1,split+dt/720):Math.max(0,split-dt/720)
   if(playing){
    replay=Math.min(reach(run())+1,replay+dt/1470)
-   if(replay>=frames.length){playing=false;render();return}
+   if(replay>=frames.length){playing=false;refreshMap();if(split!==dest)schedule();return}
    else{
     $('seek').value=replay
     if(previousStep!==Math.floor(replay))$('caption').title=$('caption').textContent=stage(run())
@@ -403,10 +421,13 @@ function animateScene(t){
 }
 function toggleReplay(){
  if(!frames.length)return
- if(reduced){clearSelection();replay=frames.length;render();return}
+ if(reduced){clearSelection();replay=frames.length;refreshMap();return}
  if(!playing&&(replay<0||replay>=reach(run())+1))replay=0
+ const orbiting=spinning
  playing=!playing;spinning=false;focusFile='';pathFocus=null
- render();schedule()
+ if(orbiting)render()
+ else refreshMap()
+ if(playing||split!==Number(opened))schedule()
 }
 function scrub(v){
  if(spinning){
@@ -449,6 +470,14 @@ function crystal(t,phase,light,col){
 
 function arrange(h,W,H){
  const names=Object.keys(h.edges),columns=[],seen=new Set()
+ // Fold long chains into alternating rows. Coordinates carry no analytical meaning.
+ if(names.length>12){
+  const cols=Math.ceil(Math.sqrt(names.length*W/H)),rows=Math.ceil(names.length/cols)
+  return Object.fromEntries(names.sort().map((n,i)=>{
+   const row=Math.floor(i/cols),col=row%2?cols-1-i%cols:i%cols
+   return [n,[(col+.5)*W/cols,(row+.5)*H/rows]]
+  }))
+ }
  while(seen.size<names.length){
   const left=names.filter(n=>!seen.has(n)),used=new Set(left.flatMap(n=>h.edges[n]))
   let layer=left.filter(n=>!used.has(n))
@@ -488,9 +517,16 @@ function moduleLabels(edges,names){
  return labels
 }
 
-function draw(h,focus){
+const dense=Object.keys(universe).length>60
+function change(el,key,value){
+ if(el.getAttribute(key)!==String(value))el.setAttribute(key,value)
+}
+function draw(h,focus,live=null){
  const names=fileList,tiny=mobile(),size=Object.keys(universe).length,compact=size>60
- const W=tiny?600:Math.max(948,size>12?size*75:0),H=tiny?Math.max(710,Math.ceil(size/2)*160+80):Math.max(460,size>7?size*86:0)
+ const ratio=tiny?.78:2.35,cell=compact?114:203
+ const W=size>12?Math.ceil(Math.sqrt(size*ratio))*cell:tiny?600:948
+ const H=size>12?Math.ceil(size/Math.ceil(W/cell))*cell:tiny?Math.max(710,Math.ceil(size/2)*160+80):Math.max(460,size>7?size*86:0)
+ const simple=compact&&(flat||!split)
  const packages=names.some(path=>path.includes('/')||path.length>19)
  const trace=replay>=0,frame=phase(),dist=frame?.trace.distance||{}
  const progress=trace&&frame?frame.hop+Math.min(1,replay-frames.indexOf(frame)):0
@@ -532,14 +568,25 @@ function draw(h,focus){
    stars+=`<circle cx="${round(a)}" cy="${round(b)}" r="${k%4===0?1.1:.64}" fill="#9cbbff" opacity="${.13+(k%5)*.07}"/>`
   }
  }
- for(const n of names)for(const target of h.edges[n]){
-  const [x,y]=pos[n],[u,v]=pos[target],key=edgeKey(n,target)
+ let edgeIndex=0
+ for(const {n,target,key} of h.connections){
+  const [x,y]=pos[n],[u,v]=pos[target]
   const removed=h.removed.has(key),added=h.added.has(key)
   const connected=frame?.trace.parents[n]?.includes(target)
   const transit=connected?progress-dist[target]:-1
   const supporting=h.impact.before.parents[n]?.includes(target)||h.impact.after.parents[n]?.includes(target)
   const bright=pathFocus?pathFocus.links.has(key):trace?connected:supporting
   const color=pathFocus&&bright?'#70d9ff':removed?'#ff998c':added?'#5aebc6':bright?(type[target]===2?'#fa8d9a':'#ad8aff'):'#628bd6'
+  if(simple){
+   const reverse=(trace&&connected)||(pathFocus&&bright)
+   const d=reverse?`M${u} ${v}L${(x+u)/2} ${(y+v)/2} ${x} ${y}`:`M${x} ${y}L${(x+u)/2} ${(y+v)/2} ${u} ${v}`
+   const alpha=pathFocus&&!bright?.07:trace&&(!connected||transit<0)?.12:bright?.94:.54
+   if(live){
+    const el=live.links[edgeIndex++]
+    change(el,'d',d);change(el,'stroke',color);change(el,'opacity',alpha)
+   }else links+=`<path data-edge="${e(key)}" data-change="${removed?'removed':added?'added':'retained'}" d="${d}" stroke="${color}" opacity="${alpha}" stroke-width="4" stroke-dasharray="${removed?'9 9':added?'18 4':'none'}" fill="none" marker-mid="url(#direction)"/>`
+   continue
+  }
   const skip=Math.abs(points[n][0]-points[target][0])>W*.49
   const bend=skip&&!tiny?H*.54*Math.cos(yaw):0
   const drop=packages?Math.max(8-Math.min(y,v),Math.min(H-8-Math.max(y,v),bend)):bend
@@ -552,9 +599,9 @@ function draw(h,focus){
   <path d="M-5 -5 1 0 -5 5" transform="translate(${mx} ${my}) rotate(${angle+((trace&&connected)||(pathFocus&&bright)?180:0)})" stroke-width="2.8" stroke-linecap="round"/>${trace&&!reduced&&!compact&&transit>=0&&transit<1?packet(x,y,a,b,c,d,u,v,ease(transit),color):''}</g>`
  }
  const labels=h.labels,boxes=[]
- const ordered=names.slice().sort((a,b)=>pos[a][2]-pos[b][2])
+ const ordered=simple?names:names.slice().sort((a,b)=>pos[a][2]-pos[b][2])
  for(const n of ordered){
-  const [x,y,,scale]=pos[n],id=names.indexOf(n),t=type[n],col=themes[t][0],light=themes[t][1],picked=n===focus
+  const [x,y,,scale]=pos[n],id=h.ids.get(n),t=type[n],col=themes[t][0],light=themes[t][1],picked=n===focus
   const kind=h.impact.changes[n],ghost=kind==='deleted'&&side==='compare'
   const hop=dist[n],seen=!trace||replay>=frames.length&&active.has(n)||hop!==undefined&&progress>=hop
   const deps=[h.impact.before.distance[n],h.impact.after.distance[n]].filter(Number.isFinite)
@@ -563,6 +610,16 @@ function draw(h,focus){
   const now=trace&&seen&&progress-hop<1
   const pulse=now&&!reduced?Math.sin((progress-hop)*Math.PI):0
   const s=(1+.1*pulse)*(1-.115*cut)*Math.max(.72,Math.min(1.42,scale))*(picked?1.16:1)*(tiny?1.03:1)
+  if(simple){
+   const alpha=pathFocus&&!pathFocus.nodes.includes(n)?.13:seen?1:.32
+   const transform=`translate(${x} ${y}) scale(${Math.min(1.2,s)})`
+   if(live){
+    const el=live.nodes[id]
+    change(el,'transform',transform);change(el,'opacity',alpha);change(el,'fill',col)
+    change(el,'aria-pressed',picked)
+   }else nodes+=`<g class="node" tabindex="0" role="button" aria-label="${e(n)}" aria-description="${badge||'Unchanged'}" aria-pressed="${picked}" data-kind="${kind}" transform="${transform}" opacity="${alpha}" fill="${col}"><circle r="27" stroke="#101c31" stroke-width="6" ${ghost?'fill="#101c31" stroke-dasharray="10 5" style="stroke:#ffa69d"':''}/></g>`
+   continue
+  }
   const a=camera+.11+cut*.36
   const corners=[0,1,2,3].map(i=>[Math.cos(a+i*Math.PI/2)*39,Math.sin(a+i*Math.PI/2)*39])
   const vertex=(i,height)=>[round(corners[i%4][0]),round(corners[i%4][1]*st-height*ct)].join(',')
@@ -577,13 +634,13 @@ function draw(h,focus){
   const w=Math.max(98,label.length*9+22)
   const offset=Math.round(s*(flat?47:60)),factor=tiny?1.18:1
   let dy=offset
-  if(packages){
+  if(packages||size>12){
    // Move package labels to a free row. Dense views retain full hover titles.
    const fits=v=>boxes.every(b=>Math.abs(b.x-x)>(b.w+w)*factor/2+3||Math.abs(b.y-y-v)>30*factor)
    dy=[offset,-offset-12,offset+38,-offset-50].find(v=>y+v>16&&y+v<H-16&&fits(v))
    if(dy!==undefined)boxes.push({x,y:y+dy,w})
   }
-  nodes+=`<g transform="translate(${x} ${y})" opacity="${pathFocus&&!pathFocus.nodes.includes(n)?.18:seen?1:.32}" data-kind="${kind}" class="node"  tabindex="0" role="button" aria-label="${e(n)}" aria-description="${badge||'Unchanged'}" onkeydown="if(event.key==='Enter')inspect(${id})" onclick="inspect(${id})"><title>${e(n)}</title>
+  nodes+=`<g transform="translate(${x} ${y})" opacity="${pathFocus&&!pathFocus.nodes.includes(n)?.18:seen?1:.32}" data-kind="${kind}" class="node"  tabindex="0" role="button" aria-label="${e(n)}" aria-description="${badge||'Unchanged'}"><title>${e(n)}</title>
   <g transform="scale(${s})">
   ${ghost?'<circle r="46" fill="none" stroke="#ffa69d" stroke-dasharray="4 5" stroke-width="2"/>':''}
   <g opacity="${ghost?.46:1}">
@@ -607,17 +664,39 @@ function draw(h,focus){
   ${badge?`<text y="${-Math.round(s*(56+12*cut))}" text-anchor="middle" fill="${light}" font-size="12" letter-spacing="1.8">${badge}</text>`:''}
   </g>`
  }
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="monospace" tabindex="0" aria-label="Module graph. Drag to rotate, use plus and minus to zoom." onpointerdown="startDrag(event)" onpointermove="moveDrag(event)" onpointerup="stopDrag(event)" onpointercancel="stopDrag(event)" onkeydown="keys(event)" onwheel="wheel(event)">
- <defs>${palette}<radialGradient id="fog"><stop stop-color="#233773"/><stop offset="1" stop-color="#091121"/></radialGradient></defs>
+ if(live)return
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="monospace" tabindex="0" aria-label="Module graph. Drag to rotate, use plus and minus to zoom." onpointerdown="startDrag(event)" onpointermove="moveDrag(event)" onpointerup="stopDrag(event)" onpointercancel="stopDrag(event)" onclick="activateNode(event)" onkeydown="activateNode(event);keys(event)" onwheel="wheel(event)">
+ <defs>${palette}<marker id="direction" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5" stroke="#a9bde5" fill="none"/></marker><radialGradient id="fog"><stop stop-color="#233773"/><stop offset="1" stop-color="#091121"/></radialGradient></defs>
  <g id="world"><rect width="100%" height="100%" fill="#091121"/><ellipse cx="48%" cy="48%" rx="55%" ry="59%" fill="url(#fog)" opacity=".57"/>
- ${stars}<path d="${floor}" stroke="#4868a9" stroke-opacity=".16" stroke-width="1" fill="none"/>${links}${nodes}</g></svg>`
+ ${simple?'<desc class="dense-map">Compact map</desc>':''}${stars}<path d="${floor}" stroke="#4868a9" stroke-opacity=".16" stroke-width="1" fill="none"/>${links}${nodes}</g></svg>`
 }
 
 
+function activateNode(event){
+ if(event.type==='keydown'&&!['Enter',' '].includes(event.key))return
+ const el=event.target.closest('.node')
+ if(el){event.preventDefault();inspect(scene.ids.get(el.getAttribute('aria-label')))}
+}
+// Reuse compact paths and glyphs until the snapshot or projection mode is replaced.
+const layers=new WeakMap()
+function refreshMap(){
+ if(!dense||tab!==0||!document.querySelector||spinning||!document.querySelector('.dense-map'))return render()
+ const h=run(),aside=document.querySelector('aside')
+ if(focusFile)aside.innerHTML=inspector(h,focusFile)
+ else if(aside.querySelector('.inspector'))aside.innerHTML=evidencePanel(h)+(h.results.length?rulePanel(h,h.results,h.results[selected],failures(h)):structurePanel(h))
+ document.querySelector('.transport').outerHTML=transport(h)
+ paint()
+}
 function paint(){
  const world=$('world')
  if(!world||tab!==0)return
- const markup=draw(scene,focusFile||run().results[selected]?.module)
+ const focus=focusFile||run().results[selected]?.module
+ if(dense&&!split&&world.querySelector?.('.dense-map')){
+  if(!layers.has(world))layers.set(world,{nodes:world.querySelectorAll('.node'),links:world.querySelectorAll('[data-edge]')})
+  draw(scene,focus,layers.get(world))
+  return
+ }
+ const markup=draw(scene,focus)
  world.innerHTML=markup.split('<g id="world">')[1].split('</g></svg>').slice(0,-1).join('</g></svg>')
 }
 function orbit(){
@@ -644,7 +723,10 @@ function moveDrag(ev){
  spinning=playing=false
  yaw=drag.yaw+dx*.009
  tilt=Math.max(.22,Math.min(1.25,drag.tilt+dy*.006))
- if(!drag.pending){drag.pending=true;requestAnimationFrame(()=>{if(drag)drag.pending=false;paint()})}
+ if(!drag.pending){
+  const current=drag
+  current.pending=requestAnimationFrame(()=>{if(drag===current){current.pending=0;paint()}})
+ }
 }
 function stopDrag(){if(drag&&suppress){render();setTimeout(()=>suppress=false,25)}drag=null}
 function keys(ev){
@@ -662,7 +744,7 @@ function inspect(i){
  clearSelection();focusFile=fileList[i]
  const j=run().results.findIndex(r=>r.module===focusFile)
  if(j!==-1)selected=j
- render();centerSelection()
+ refreshMap();centerSelection()
 }
 function importDetails(h,path){
  const records=h.imports.filter(r=>r.source===path)
