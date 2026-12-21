@@ -161,15 +161,39 @@ button:not(:disabled):active{transform:translateY(1px)}
 .stats>div{min-width:0;overflow-wrap:anywhere}
 @media(min-width:970px){aside.panel{max-height:clamp(475px,65vh,720px);overflow:auto}aside.panel>*{flex-shrink:0}}
 @media(max-width:680px){.stats strong{font-size:21px}.audit small{font-size:10px}}
+.finder{position:relative;width:181px;z-index:4}
+#findModule,#findResult{background:#101b2d;border:1px solid #304461;border-radius:9px;font:12px Inter,sans-serif;color:#d5e7ff;padding:9px 12px;width:100%}
+#findModule::placeholder{color:#a4b6d3}
+#findResult{position:absolute;top:calc(100% + 5px);right:0;min-width:260px;max-width:85vw;width:max-content;text-align:left;white-space:normal;overflow-wrap:anywhere;box-shadow:0 6px 20px #0006}
+#findResult[hidden]{display:none}
+#preview{position:absolute;top:7px;left:12px;max-width:calc(100% - 24px);border-radius:6px;background:#0a1528ed;border:1px solid #3a5a79;font:12px/1.4 monospace;color:#cbecff;padding:5px 10px;overflow-wrap:anywhere;pointer-events:none}
+#preview:empty{display:none}
+.node.match circle,.node:focus-visible circle,.node:hover circle,.node[aria-pressed=true] circle{stroke:#c6f6ff;stroke-width:6;stroke-opacity:1}
+.node.match rect{stroke:#89f8ff;stroke-width:3}
+[data-edge].near{opacity:1;stroke:#99eeff}
+.node>g:first-of-type{transition:translate .16s ease-out}
+.node:is(:focus-visible,:hover)>g:first-of-type{translate:0 -4px}
+button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid #80ddff;outline-offset:2px}
+#caption.done{color:#86f5ce;animation:revealEvidence .2s ease-out}
+@media(max-width:1140px){.finder{width:151px}.title{gap:8px}}
+@media(max-width:680px){
+ .finder{order:3;width:100%}#findResult{left:0;min-width:100%;max-width:100%}
+ .tools button,.modes button,.transport button,nav button{min-height:34px;min-width:34px}
+ .title{margin:9px 0}.scene{aspect-ratio:1.12}
+}
+@media(min-width:970px) and (max-height:740px){
+ .section{padding:9px 14px}.rule{padding:8px 14px}.hist{padding:8px 14px}
+ .title{margin:8px 0}.scene{min-height:290px}.info p{margin:4px 0}
+}
 </style></head><body>
 <header><div class="bar">
 <svg width="32" height="36" viewBox="0 0 40 40" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.3">
 <path d="M20 3 36 12 20 21 4 12Z" stroke="#86ebff"/><path d="m4 20 16 9 16-9" stroke="#6aaaff"/><path d="m4 28 16 9 16-9" stroke="#987dfa"/></svg>
 <span class="brand">Invariant</span><span class="split"></span><span class="crumb muted">Workspace</span><span class="crumb muted">/</span><b class="crumb" id="project"></b>
-<div class="grow"></div><select id="motion" aria-label="Motion preference" onchange="setMotion(this.value)"><option value="auto">Auto motion</option><option value="full">Full motion</option><option value="off">Motion off</option></select><button class="ghost" onclick="document.getElementById('help').showModal()" aria-label="Guide"><svg width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="9" cy="9" r="7.5"/><path d="M6.7 7a2.3 2.3 0 1 1 3.7 1.8Q9 9.5 9 11m0 1v1.5"/></svg>Guide</button>
+<div class="grow"></div><select id="motion" aria-label="Motion preference" onchange="setMotion(this.value)"><option value="auto">Auto motion</option><option value="full">Full motion</option><option value="reduce">Reduced motion</option><option value="off">Motion off</option></select><button class="ghost" onclick="document.getElementById('help').showModal()" aria-label="Guide"><svg width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="9" cy="9" r="7.5"/><path d="M6.7 7a2.3 2.3 0 1 1 3.7 1.8Q9 9.5 9 11m0 1v1.5"/></svg>Guide</button>
 <button class="primary" onclick="download()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg>Export report</button>
 </div></header><div role="status" id="notice"></div><main id="app"></main>
-<dialog id="help"><h2>Investigate a regression</h2><p>Choose a snapshot to compare recorded results against the rules. In the bundled Roastery example, start at demo-broken, inspect Tea replenishment, then select demo-fixed.</p><p>Previous and Current filter the map for the selected comparison. Counts in the evidence panel refer to the selected revision. Comparison includes dashed removed edges and deleted modules. Its overlay is never used to derive paths. Click a module to inspect shortest reverse paths and expand individual steps. Motion off shows the final state immediately. Use the slider to inspect individual stages. Above 60 modules the map uses simplified symbols during navigation. Replay impact starts at the changed modules and travels one step at a time to modules that import them. Scrub the timeline to inspect each hop. Explode splits each module into a lid, crystal and base. This is a visual effect. Drag to orbit the map or use the arrow keys while focused. Zoom with + and −. Reset with 0. Switch to 2D for a flat view. Arrows point to imports. During replay, highlighted arrows reverse to show potential impact. Click a node to see its direct relationships. Impact follows imports backwards and includes changed files. This shows where to review, not proof of a cause.</p><p>Data shows the recorded inputs. A filter compares IDs including duplicates. Range and uniqueness count violations. Sum compares a captured total with a fresh calculation.</p><p>Use the Python CLI included in the release to analyze another project. This offline file displays a snapshot and does not read your disk. Review embedded data and source changes before sharing.</p><button class="primary" onclick="help.close()">Close guide</button></dialog>
+<dialog id="help"><h2>Investigate a regression</h2><p>Press Ctrl K to find a module by filename or dotted package path. Use the arrow keys to browse results, Enter to inspect and Escape to clear. Reset camera fits the whole graph. Large maps wrap into rows for readability. Choose a snapshot to compare recorded results against the rules. In the bundled Roastery example, start at demo-broken, inspect Tea replenishment, then select demo-fixed.</p><p>Previous and Current filter the map for the selected comparison. Counts in the evidence panel refer to the selected revision. Comparison includes dashed removed edges and deleted modules. Its overlay is never used to derive paths. Click a module to inspect shortest reverse paths and expand individual steps. Motion off shows the final state immediately. Use the slider to inspect individual stages. Above 60 modules the map uses simplified symbols during navigation. Replay impact starts at the changed modules and travels one step at a time to modules that import them. Scrub the timeline to inspect each hop. Explode splits each module into a lid, crystal and base. This is a visual effect. Drag to orbit the map or use the arrow keys while focused. Zoom with + and −. Reset with 0. Switch to 2D for a flat view. Arrows point to imports. During replay, highlighted arrows reverse to show potential impact. Click a node to see its direct relationships. Impact follows imports backwards and includes changed files. This shows where to review, not proof of a cause.</p><p>Data shows the recorded inputs. A filter compares IDs including duplicates. Range and uniqueness count violations. Sum compares a captured total with a fresh calculation.</p><p>Use the Python CLI included in the release to analyze another project. This offline file displays a snapshot and does not read your disk. Review embedded data and source changes before sharing.</p><button class="primary" onclick="help.close()">Close guide</button></dialog>
 <script>
 const data=/*DATA*/;
 const $=id=>document.getElementById(id), e=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -280,7 +304,7 @@ function choose(i){
 }
 function switchSide(s){clearSelection();side=s;render()}
 function setMotion(value){
- motion=value;reduced=value==='off'||(value==='auto'&&!!preference?.matches)
+ motion=value;reduced=value==='off'||value==='reduce'||(value==='auto'&&!!preference?.matches)
  if(document.documentElement)document.documentElement.dataset.still=reduced?'yes':'no'
  if(reduced){if(request)cancelAnimationFrame(request);request=0;spinning=playing=false;split=opened?1:0;document.getAnimations?.().forEach(a=>a.cancel())}
  render()
@@ -390,7 +414,7 @@ function transport(h){
  const max=frames.length||1,disabled=frames.length?'':'disabled'
  return `<div class="transport">
  <button class="trace" id="replayBtn" onclick="toggleReplay()" ${disabled}>${glyph(playing?'pause':'play',15)}${reduced?'Show impact':playing?'Pause':replay<0||replay>=max?'Replay impact':'Resume'}</button>
- <div class="grow"><div id="caption" aria-live="polite" title="${e(stage(h))}">${e(stage(h))}</div><input aria-label="Impact replay position" type="range" id="seek" min="0" max="${max}" step="0.01" value="${Math.max(0,replay)}" ${disabled} oninput="scrub(this.value)"></div>
+ <div class="grow"><div id="caption" class="${frames.length&&replay>=frames.length?'done':''}" aria-live="polite" title="${e(stage(h))}">${e(stage(h))}</div><input aria-label="Impact replay position" type="range" id="seek" min="0" max="${max}" step="0.01" value="${Math.max(0,replay)}" ${disabled} oninput="scrub(this.value)"></div>
  <button id="explode" aria-pressed="${opened}" onclick="explode()">${glyph('map',16)} ${opened?'Assemble':'Explode'}</button>
  </div>`
 }
@@ -438,6 +462,7 @@ function scrub(v){
  replay=Number(v);playing=spinning=false;focusFile='';pathFocus=null
  if(reset){render();return}
  $('replayBtn').innerHTML=glyph('play',15)+(reduced?'Show impact':replay>=reach(run())+1?'Replay impact':'Resume')
+ $('caption').classList?.toggle('done',replay>=frames.length)
  $('caption').title=$('caption').textContent=stage(run());paint()
 }
 function explode(){
@@ -680,7 +705,8 @@ function activateNode(event){
 // Reuse compact paths and glyphs until the snapshot or projection mode is replaced.
 const layers=new WeakMap()
 function refreshMap(){
- if(!dense||tab!==0||!document.querySelector||spinning||!document.querySelector('.dense-map'))return render()
+ if(!dense||tab!==0||!document.querySelector||spinning||document.querySelector('[aria-label="Pause orbit"]')||!document.querySelector('.dense-map'))return render()
+ $('preview').textContent=focusFile
  const h=run(),aside=document.querySelector('aside')
  if(focusFile)aside.innerHTML=inspector(h,focusFile)
  else if(aside.querySelector('.inspector'))aside.innerHTML=evidencePanel(h)+(h.results.length?rulePanel(h,h.results,h.results[selected],failures(h)):structurePanel(h))
@@ -698,6 +724,7 @@ function paint(){
  }
  const markup=draw(scene,focus)
  world.innerHTML=markup.split('<g id="world">')[1].split('</g></svg>').slice(0,-1).join('</g></svg>')
+ if(found.length) findModules()
 }
 function orbit(){
  if(reduced)return
@@ -740,7 +767,7 @@ function keys(ev){
 }
 function wheel(ev){if(ev.ctrlKey||ev.metaKey)return;ev.preventDefault();magnify(ev.deltaY<0?.075:-.075)}
 function inspect(i){
- if(suppress)return
+ if(suppress||!fileList[i])return
  clearSelection();focusFile=fileList[i]
  const j=run().results.findIndex(r=>r.module===focusFile)
  if(j!==-1)selected=j
@@ -753,8 +780,73 @@ function importDetails(h,path){
   records.map(r=>`<p><b>${e(r.source)}:${r.line}</b> · ${e(r.category)}<br>
    ${r.statement?`<code>${e(r.statement)}</code> → `:''}${e(r.target)}</p>`).join('')+'</details>'
 }
+// Search only the displayed snapshot, including ghosts in comparison mode.
+function matchesFor(query){
+ const q=query.trim().toLowerCase().replaceAll('\\','/')
+ if(!q)return []
+ return fileList.filter(path=>{
+  const name=path.toLowerCase()
+  return name.includes(q)||name.replace(/\.py$/,'').replaceAll('/','.').includes(q)
+ })
+}
+let found=[],cursor=0
+function findModules(){
+ found=matchesFor($('findModule').value)
+ cursor=0
+ const matches=new Set(found)
+ document.querySelectorAll('.node').forEach(el=>el.classList.toggle('match',matches.has(el.getAttribute('aria-label'))))
+ showMatch()
+}
+function showMatch(){
+ const result=$('findResult'),name=found[cursor]
+ result.hidden=!$('findModule').value.trim()
+ result.textContent=name?(cursor+1)+' / '+found.length+' · '+name+'  ↵':'No modules in this view'
+}
+function openMatch(){
+ const name=found[cursor]
+ if(!name)return
+ $('findModule').value=''
+ findModules()
+ const i=fileList.indexOf(name)
+ if(i<0)return
+ inspect(i)
+ document.querySelector('.inspector button')?.focus({preventScroll:true})
+ if(window.innerWidth<970)document.querySelector('aside').scrollIntoView({block:'nearest'})
+}
+function searchKey(ev){
+ if(ev.key==='Escape'){$('findModule').value='';findModules();ev.target.blur()}
+ if(ev.key==='Enter'){ev.preventDefault();openMatch()}
+ if(found.length&&['ArrowDown','ArrowUp'].includes(ev.key)){
+  ev.preventDefault()
+  cursor=(cursor+(ev.key==='ArrowDown'?1:-1)+found.length)%found.length
+  showMatch()
+ }
+}
+document.addEventListener?.('keydown',ev=>{
+ if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='k'&&!$('help').open){
+  ev.preventDefault()
+  if(tab!==0){tab=0;render()}
+  $('findModule').focus();$('findModule').select()
+ }
+})
+function previewNode(ev){
+ const el=ev.target.closest('.node')
+ if(!el||drag||playing||spinning)return
+ if(ev.relatedTarget&&el.contains(ev.relatedTarget))return
+ const name=el.getAttribute('aria-label'),on=['pointerover','focusin'].includes(ev.type)
+ const label=$('preview'),links=scene.connections.filter(({n,target})=>n===name||target===name)
+ label.textContent=on?name+' · '+countLabel(links.length,'connection'):dense?focusFile:''
+ const active=new Set(links.map(r=>r.key))
+ for(const edge of $('world').querySelectorAll('[data-edge]')){
+  edge.classList.toggle('near',on&&active.has(edge.dataset.edge))
+ }
+}
+function finder(){
+ return `<div class="finder"><input type="search" id="findModule" autocomplete="off" spellcheck="false" placeholder="Find module   Ctrl K" aria-label="Find module" title="Find by name or package path. Use ↑ ↓ and Enter. Escape clears." oninput="findModules()" onkeydown="searchKey(event)"><button id="findResult" aria-live="polite" onclick="openMatch()" hidden></button></div>`
+}
+
 function graph(h,f){
- const tool=(label,action,symbol,on=false)=>`<button class="${on?'on':''}" title="${label}" aria-label="${label}" onclick="${action}">${glyph(symbol,16)}</button>`
+ const tool=(label,action,symbol,on=false)=>`<button class="${on?'on':''}" title="${label==='Reset camera'?'Fit graph and reset camera (0)':label}" aria-label="${label}"  onclick="${action}">${glyph(symbol,16)}</button>`
  const legend=(t,name)=>`<span><i class="dot" style="color:${themes[t][0]}"></i>${name}</span>`
  const modes=idx?['before','after','compare'].map(s=>`<button class="${side===s?'on':''}" aria-pressed="${side===s}" onclick="switchSide('${s}')">${sideName[s]}</button>`).join(''):''
  return `<div class="between maphead"><div class="kicker">${fileList.length} ${side==='compare'?'SHOWN':'MODULES'} · ${scene.affected.length} AFFECTED</div>
@@ -762,7 +854,7 @@ function graph(h,f){
  <div class="tools"><button class="switch ${!flat?'on':''}" onclick="flat=false;resetView()">3D</button><button class="switch ${flat?'on':''}" onclick="flat=true;resetView()">2D</button>
  ${reduced?'':tool(spinning?'Pause orbit':'Orbit map','orbit()',spinning?'pause':'play',spinning)}
  ${tool('Zoom out','magnify(-.14)','minus')}${tool('Zoom in','magnify(.14)','plus')}${tool('Reset camera','resetView()','reset')}
- </div></div><div class="scene">${draw(scene,f)}</div>
+ </div></div><div class="scene" onpointerover="previewNode(event)" onpointerout="previewNode(event)" onfocusin="previewNode(event)" onfocusout="previewNode(event)">${draw(scene,f)}<div id="preview">${dense?e(focusFile):''}</div></div>
  <div class="legend">${legend(4,'Added')}<span>Modified</span>${legend(2,'Deleted')}${legend(3,'◎ Selected')}${legend(0,'Unchanged')}${legend(1,'Direct / indirect')}<span>┄ Removed link</span><span>+ New link</span></div>${transport(h)}`
 }
 function pane(h,c){
@@ -857,6 +949,7 @@ function structurePanel(h){
 }
 
 function render(){
+ found=[];cursor=0
  const revisionFocus=document.activeElement?.closest?.('.track')
  const keepAudit=!entering&&document.querySelector?.('.audit')?.open
  const keepPrevious=!entering&&document.querySelector?.('.prior')?.open
@@ -869,7 +962,7 @@ function render(){
  const track=data.runs.map((s,i)=>`<button aria-current="${idx===i?'step':'false'}" class="${idx===i?'on':''}" title="${e(s.title)}" onclick="choose(${i})">${verified(s)?icon(!failures(s)):glyph('map')}<span class="grow"><strong>${e(s.ref)}</strong><small>${e(s.evidence)}</small><small class="counts">${summary(s)}</small></span><span class="mono muted">${e(s.sha)}</span></button>`).join('')
  $('project').textContent=data.name
  $('app').innerHTML=`
- <div class="title row"><h1>Impact explorer</h1>${badge(h)}<div class="grow"></div><nav>${tabs}</nav></div>
+ <div class="title row"><h1>Impact explorer</h1>${badge(h)}<div class="grow"></div>${tab===0?finder():''}<nav>${tabs}</nav></div>
  ${partial?`<details class="warning"><summary>Partial map · ${countLabel(h.impact.warnings.length,'analysis warning')}</summary>${h.impact.warnings.map(w=>`<p>${e(w)}</p>`).join('')}</details>`:''}<div class="layout"><section class="mapbox panel">${pane(h,c)}</section>
  <aside class="panel">
  ${focusFile?inspector(h,focusFile):evidencePanel(h)+(c?rulePanel(h,r,c,n):structurePanel(h))}</aside></div>
@@ -883,6 +976,15 @@ function render(){
   const active=document.querySelector('.track .on')
   if(revisionFocus&&active)active.focus({preventScroll:true})
   if(active)active.parentNode.scrollLeft=active.offsetLeft-active.parentNode.offsetLeft-(active.parentNode.clientWidth-active.offsetWidth)/2
+  if(pathFocus&&!reduced&&pathFocus.nodes.length<=40){
+   const order=new Map(pathFocus.nodes.map((n,i)=>[n,i]))
+   document.querySelectorAll('[data-edge]').forEach(edge=>{
+    if(pathFocus.links.has(edge.dataset.edge)){
+     const hop=order.get(JSON.parse(edge.dataset.edge)[0])
+     edge.animate([{opacity:.25},{opacity:1}],{duration:240,delay:Math.min(hop*65,380),fill:'backwards'})
+    }
+   })
+  }
   if(entering&&!reduced&&fileList.length<=60){
    active?.animate([{boxShadow:'inset 0 -3px #91baff00'},{boxShadow:'inset 0 -2px #91baff'}],{duration:260})
    document.querySelectorAll('.node:not([data-kind=unchanged]),[data-change=removed]').forEach(n=>n.animate([{filter:'brightness(1.65)',opacity:.2},{filter:'brightness(1)',opacity:1}],{duration:360}))

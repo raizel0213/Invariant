@@ -166,3 +166,16 @@ if(process.argv[2]){
  }
  console.log('Matched and stale evidence dashboard scenarios rendered')
 }
+
+execute("choose(4)")
+assert.equal(execute("matchesFor('FILTERS').join()"),'filters.py')
+execute("switchSide('after')")
+assert.equal(execute("matchesFor('filters').length"),0)
+assert.equal(execute("matchesFor('   ').length"),0)
+assert.equal(execute("fileList=['src/parcel/orders/service.py','src/parcel/delivery/service.py'];matchesFor('orders.service').join()"),'src/parcel/orders/service.py')
+execute("choose(1);setMotion('reduce');toggleReplay()")
+assert.equal(execute("!playing&&reduced&&replay===frames.length"),true)
+assert.match(execute('stage(run())'),/complete · 4 affected/)
+execute("resetView();setMotion('full')")
+assert.equal(execute('zoom===1&&yaw===0&&!focusFile&&!playing&&!reduced'),true)
+console.log('Snapshot search, qualified names, reduced motion and completion passed')
