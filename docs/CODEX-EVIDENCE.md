@@ -275,3 +275,11 @@ The cloud timings cannot establish physical N4020 performance, input-to-paint la
 - python3 -u ../work/refine/more.py returned 0 with real pointer hover and selection, full replay and scrubbing, revision cancellation, compact SVG identity, search cycling and Escape, and two long colliding suffixes at desktop and mobile sizes. No page errors or unexpected HTTP(S) requests observed.
 
 **Limits** — The verification tools are local drivers rather than hosted CI. The workspace output folder for chat links was inaccessible. The review ZIP, standalone report, video, Git bundles and checksums are in /workspace/shared/downloads. Hosted CI, physical target-machine checks and release qualification remain outstanding. No remote publication or M5 implementation.
+
+## E08 · M5 local release qualification
+
+User excerpt — “Establish manually verified expected dependency relationships before examining analyzer output.” Input d8f8cf8. Model selector and reasoning settings unknown. The owner supplied the hardware smoke results recorded in 28780c9. The independent controls and self-history are in 10a8f8b. See [qualification](RELEASE-QUALIFICATION.md), [validation](REAL-WORLD-VALIDATION.md) and [timings](PERFORMANCE.md).
+
+Earlier tests exposed mandatory capture handling at e6ece69 and missing legacy status in the M4 UI. M1 added structural output and M4 made unverified observations explicit. During M5, two apparent Requests misses came from comparing multiline imports to one line. The corrected full-span check passed. A browser text check initially reused an existing page context across reports. Starting with a blank page isolated their globals and the check passed. No product correction was required. Repeated load observations supported retaining the current renderer.
+
+Local drivers and logs under /workspace/work/m5 include controls, inspect_runs.py, qa.log, repeat.log, measure.py, times, browser.py, check.py and textcheck.py. These use development-only browser tooling. Third-party reports and source stay outside the candidate. Hosted baseline success supersedes the earlier open CI note only for d8f8cf8. No candidate publication or tag.

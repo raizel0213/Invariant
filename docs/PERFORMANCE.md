@@ -54,3 +54,18 @@ Times are median / maximum milliseconds except single-load ms. Before is e08a247
 Median replay startup, camera movement and module selection improved in all three compact sizes. Listener counts stayed at 41 on these structural pages. The 25-module path still builds detailed geometry, and replay and camera medians rose there. The 250-module disclosure median also rose. Initial loads regressed at 250 and 500, and sampled heap at 500 increased slightly. A single page load cannot isolate VM variance from cost of the new layout. The high 250-module baseline replay sample (1,081 ms) also differs substantially from the preliminary baseline median (235 ms). Use these as observations rather than guaranteed speedups.
 
 Next qualification should repeat cold and warm loads on the target machine, measure physical interaction latency through paint and process-tree memory, check fully animated long runs and test branches and cross-links beyond these chain-like histories. Expanded geometry and interactions on the detailed path deserve separate measurement.
+
+## M5 repeat on the same cloud toolchain
+
+No video encoding or other heavy jobs were scheduled alongside these measurements. Initial generation overlapped clone setup and showed a 520 ms median at 25 files. The table uses a separate generation repeat after all browser and clone work finished. Shared VM load was uncontrolled. Python 3.12.14, Git 2.56.1 and offline headless Chromium 156.0.8078.79 at 1366×768. Two Git snapshots of numbered modules importing the preceding two where available, with only m000.py changing from empty to price=100. No business rows.
+
+Three fresh Python processes per size timed invariant.main after import including output. Median milliseconds and maximum process RSS in KiB exclude child RSS. Repeated files had identical hashes. Three new pages per size in one browser loaded the report string via set_content through the next animation frame. Each page ran five actions of each kind. Interaction medians below pool 15 observations in milliseconds through the next animation frame, except replay which measures synchronous startup only. Search sets m000 through m004 directly. Selection inspects the first five indices. Inspector toggles the structural evidence disclosure. Heap is the maximum sampled JS allocation in bytes after forced collection. Neither frame timing nor heap measures physical display latency or whole-browser memory.
+
+| Modules | Generate | Bytes | Init trials | Camera | Search | Select | Replay | Revision | Inspector | RSS KiB | Heap bytes |
+|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 25 | 51.44 | 138826 | 570/892/1419 | 53 | 17 | 109 | 78 | 79 | 45 | 21216 | 1228036 |
+| 100 | 78.35 | 204467 | 634/498/1170 | 49 | 17 | 43 | 5 | 47 | 45 | 21344 | 1290500 |
+| 250 | 134.81 | 335819 | 916/552/681 | 50 | 17 | 27 | 18 | 52 | 47 | 21600 | 1548004 |
+| 500 | 187.36 | 555069 | 853/988/2849 | 79 | 17 | 46 | 29 | 158 | 71 | 22112 | 1853940 |
+
+Prior single loads of 6,099 and 4,595 ms at 250 and 500 modules fell to medians of 681 and 988 ms on unchanged code. Neither earlier value recurred. This supports variability as a possible explanation but cannot isolate the cause. The 500-module replay included a 629 ms stall. Compact rendering still uses 2,252 elements at 500 versus 9,735 before optimization. No repeatable initialization defect justified another renderer change. T14 remains open for the physical target, including its three-revision evidence workload, cold and warm opens, sustained interaction percentiles and process-tree memory.
