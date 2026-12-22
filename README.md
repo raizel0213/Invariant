@@ -1,8 +1,14 @@
-# Invariant • v1.0.0-rc.1 (local candidate)
+# Invariant • v1.0.0-rc.2 (local candidate)
 Trace a failed business rule from recorded rows to a Python source change and its potential dependents. Offline, no API keys, no package installation.
 
 ## Try it
-Open Invariant-Demo.html from the candidate ZIP for the [verified walkthrough](#evidence-inspector-and-verified-demo). Open Invariant-Self-Analysis.html to compare six stages of this project. For the original legacy scenario, run python3 invariant.py in a full clone and open Invariant.html in a browser with JavaScript enabled. Choose demo-broken. Tea replenishment expects three items and receives six. Inspect inputs for the full row set. Drag the 3D scene to rotate, play to orbit, scroll to zoom or switch to 2D. Select Changes to see the dropped group constraint. Switch to demo-fixed to compare the recorded results. These original tags are Legacy unverified. Export report downloads Markdown for the selected revision.
+Open Invariant-M5B-Demo.html from the candidate ZIP for the [verified walkthrough](#evidence-inspector-and-verified-demo). Open Invariant-Self-Analysis.html to compare six stages of this project. For the original legacy scenario, run python3 invariant.py in a full clone and open Invariant.html in a browser with JavaScript enabled. Choose demo-broken. Tea replenishment expects three items and receives six. Inspect inputs for the full row set. Drag the 3D scene to rotate, play to orbit, scroll to zoom or switch to 2D. Select Changes to see the dropped group constraint. Switch to demo-fixed to compare the recorded results. These original tags are Legacy unverified. Export report downloads Markdown for the selected revision.
+
+## Investigate in the offline dashboard
+
+Choose Walkthrough in the synthetic demo for an optional eight-step investigation. Use Next or Previous, skip to export, or leave with Escape. No file downloads until you request one. Expand gives the map the workspace and keeps the inspector available as a drawer. Restore or Escape returns to your earlier camera and selection.
+
+Press Ctrl K to find a module or Ctrl Shift P to search commands and modules. Use Up, Down and Enter in either picker. Choose Auto, Full, Reduced or Off for motion. Read the [frontend notes](docs/M5B.md) for the optional static site build. The Pages ZIP contains its own index.html and local reports. The offline dashboard has no site dependency.
 
 ## Start from GitHub
 
@@ -17,7 +23,7 @@ Open the generated file directly. The public branch may predate local qualificat
 ## Restore the project
 From the extracted release folder, restore the Git history and the three demonstration tags using the bundle. If you already cloned the repository with tags, skip the clone and cd commands.
 
-    git clone Invariant-Source.bundle invariant-dev
+    git clone Invariant-M5B-Source.bundle invariant-dev
     cd invariant-dev
     python3 invariant.py
     python3 demo_evidence.py

@@ -69,3 +69,16 @@ Three fresh Python processes per size timed invariant.main after import includin
 | 500 | 187.36 | 555069 | 853/988/2849 | 79 | 17 | 46 | 29 | 158 | 71 | 22112 | 1853940 |
 
 Prior single loads of 6,099 and 4,595 ms at 250 and 500 modules fell to medians of 681 and 988 ms on unchanged code. Neither earlier value recurred. This supports variability as a possible explanation but cannot isolate the cause. The 500-module replay included a 629 ms stall. Compact rendering still uses 2,252 elements at 500 versus 9,735 before optimization. No repeatable initialization defect justified another renderer change. T14 remains open for the physical target, including its three-revision evidence workload, cold and warm opens, sustained interaction percentiles and process-tree memory.
+
+## M5B frontend comparison
+
+Repeated the M5 two-snapshot fixture and driver on the cloud VM before recording video. Each row shows M5 → M5B medians in milliseconds. Three fresh analyzer processes and three fresh offline Chromium pages at 1366×768 per size. Each page contributed five observations per action. Replay measures synchronous startup, other interactions run through the next frame. The disclosure is the structural inspector. Measurements preceded final keyboard handling and drawer fixes. No hardware inference is intended.
+
+| Modules | Generate | Init | Camera | Search | Selection | Replay | Revision | Inspector |
+|---|---|---|---|---|---|---|---|---|
+| 25 | 51→57 | 892→556 | 53→60 | 17→19 | 109→98 | 78→36 | 79→73 | 45→45 |
+| 100 | 78→64 | 634→666 | 49→25 | 17→17 | 43→36 | 5→5 | 47→57 | 45→38 |
+| 250 | 135→110 | 681→626 | 50→41 | 17→17 | 27→42 | 18→10 | 52→69 | 47→55 |
+| 500 | 187→192 | 988→871 | 79→85 | 17→17 | 46→43 | 29→15 | 158→141 | 71→57 |
+
+All twelve 600 ms idle observation windows recorded zero world mutations and no pending scene frame. This is a limited idle check. At 500 modules, the report grew from 555,069 to 568,675 bytes. Maximum sampled post-GC JS heap was 1,903,984 bytes. The 250-module selection and revision medians rose, while replay startup fell. Shared VM timing variation and the small sample preclude attributing every difference to the implementation. Retain the compact SVG path. Dense exploded views are a separate workload.

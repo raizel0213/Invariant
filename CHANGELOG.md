@@ -1,5 +1,12 @@
 # Invariant release history
 
+## v1.0.0-rc.2 · local frontend review
+
+- Added a CSS expanded workspace, searchable commands and a guided regression walkthrough.
+- Updated graph lighting, labels, reset motion, replay controls and evidence presentation.
+- Added a local Pages builder and offline interaction checks. The landing page uses real Roastery projections and screenshots.
+- Kept the Python analyzer, report schema and historical scenarios intact. RC 1 remains a separate recovery point.
+
 ## v1.0.0-rc.1 · local review
 
 The original stock-filter problem was a jump in matching rows that could be caused by code or inventory changes. The prototype combined a captured example with a 3D dependency map. Mandatory captures limited reuse and the original observations could not establish source freshness.
