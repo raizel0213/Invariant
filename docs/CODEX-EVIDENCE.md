@@ -275,3 +275,17 @@ The cloud timings cannot establish physical N4020 performance, input-to-paint la
 - python3 -u ../work/refine/more.py returned 0 with real pointer hover and selection, full replay and scrubbing, revision cancellation, compact SVG identity, search cycling and Escape, and two long colliding suffixes at desktop and mobile sizes. No page errors or unexpected HTTP(S) requests observed.
 
 **Limits** — The verification tools are local drivers rather than hosted CI. The workspace output folder for chat links was inaccessible. The review ZIP, standalone report, video, Git bundles and checksums are in /workspace/shared/downloads. Hosted CI, physical target-machine checks and release qualification remain outstanding. No remote publication or M5 implementation.
+
+## E08 · M5 local release qualification
+
+User excerpt — “Establish manually verified expected dependency relationships before examining analyzer output.” Input d8f8cf8. Model selector and reasoning settings unknown. The owner supplied the hardware smoke results recorded in 28780c9. The independent controls and self-history are in 10a8f8b. See [qualification](RELEASE-QUALIFICATION.md), [validation](REAL-WORLD-VALIDATION.md) and [timings](PERFORMANCE.md).
+
+Earlier tests exposed mandatory capture handling at e6ece69 and missing legacy status in the M4 UI. M1 added structural output and M4 made unverified observations explicit. During M5, two apparent Requests misses came from comparing multiline imports to one line. The corrected full-span check passed. A browser text check initially reused an existing page context across reports. Starting with a blank page isolated their globals and the check passed. No product correction was required. Repeated load observations supported retaining the current renderer.
+
+Local drivers and logs under /workspace/work/m5 include controls, inspect_runs.py, qa.log, repeat.log, measure.py, times, browser.py, check.py and textcheck.py. These use development-only browser tooling. Third-party reports and source stay outside the candidate. Hosted baseline success supersedes the earlier open CI note only for d8f8cf8. No candidate publication or tag.
+
+## E09 · M5B frontend engineering
+
+User excerpt — “This phase explicitly authorizes frontend source implementation and visual refinement.” Input 7c6e977. Selector and reasoning settings unknown. The scope inventory is ab9bab6. The report changes are 6fa72ab. The static build and entry point are 5b91d49 and 880b50e. The original ignore pattern covered all HTML, so the site entry now has a narrow exception.
+
+Node caught a name collision between the command opener and the existing SVG palette. Chromium then exposed Enter activating the restored trigger twice. Renamed the opener, prevented the default Enter action and added a check for a closed dialog. Visual review led to a condensed search row and larger phone labels. See [M5B](M5B.md) for build instructions and [performance](PERFORMANCE.md) for mixed timing results. The visual review includes the pre-change dashboard captures from M5, browser screenshots, runtime logs and a real Chromium screencast. The six-revision analysis still ends at d8f8cf8. No remote changes.
