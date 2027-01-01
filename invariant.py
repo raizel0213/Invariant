@@ -61,7 +61,7 @@ def working_blobs(root):
             and included(p.relative_to(root).as_posix())}
 
 
-def analyze(root, refs, source_root=None):
+def analyze(root, refs, source_root=None, *, allow_empty=False):
     def git_bytes(*args):
         return subprocess.check_output(['git', '-C', root, *args])
 
@@ -119,26 +119,15 @@ def analyze(root, refs, source_root=None):
         required.update(ids)
         history.append(run)
         old = files
-    if not any(h['edges'] for h in history):
+    if not allow_empty and not any(h['edges'] for h in history):
         raise ValueError(f'no Python modules under {root}')
     return history
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('root', nargs='?', type=Path)
-    p.add_argument('--source-root', help='import base relative to project, e.g. src or .')
-    p.add_argument('--refs', nargs='+', help='Git revisions in chronological order or working')
-    p.add_argument('-o', default='Invariant.html')
-    p.add_argument('--strict', action='store_true', help='require matched final evidence and all earlier verified IDs (1 failure, 2 insufficient)')
-    args = p.parse_args()
-    refs = args.refs or (['working'] if args.root else ['demo-base','demo-broken','demo-fixed'])
-    root = (args.root or HOME/'sample').resolve()
-    history = analyze(root, refs, args.source_root)
-    payload = json.dumps(dict(report_version=4, name=root.name if args.root else 'Roastery', runs=history,
-                             initial=1 if not args.root and not args.refs else len(history)-1),
-                         allow_nan=False).replace('<',r'\u003c')
-    out = Path(args.o)
+def write_report(history, root, out, *, name, initial):
+    """Render a single analyzed history for either CLI without rereading Git."""
+    payload = json.dumps(dict(report_version=4, name=name, runs=history, initial=initial),
+                         allow_nan=False).replace('<', r'\u003c')
     if out.resolve().is_relative_to(root):
         raise ValueError('choose an HTML output outside the inspected project')
     if out.suffix.lower() != '.html' or out.is_symlink():
@@ -159,11 +148,30 @@ def main():
             temp.replace(out)
         finally:
             temp.unlink(missing_ok=True)
-    parse_failed = False
+
+
+def analysis_failed(history):
+    return any(h['evidence'] == 'Invalid' or
+               any(item['category'] == 'parse error' for item in h['imports'])
+               for h in history)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('root', nargs='?', type=Path)
+    p.add_argument('--source-root', help='import base relative to project, e.g. src or .')
+    p.add_argument('--refs', nargs='+', help='Git revisions in chronological order or working')
+    p.add_argument('-o', default='Invariant.html')
+    p.add_argument('--strict', action='store_true', help='require matched final evidence and all earlier verified IDs (1 failure, 2 insufficient)')
+    args = p.parse_args()
+    refs = args.refs or (['working'] if args.root else ['demo-base','demo-broken','demo-fixed'])
+    root = (args.root or HOME/'sample').resolve()
+    history = analyze(root, refs, args.source_root)
+    write_report(history, root, Path(args.o), name=root.name if args.root else 'Roastery',
+                 initial=1 if not args.root and not args.refs else len(history)-1)
     for h in history:
         for item in h['imports']:
             if item['category'] == 'parse error':
-                parse_failed = True
                 print(f"{h['ref']} {item['source']}:{item['line']} · parse error · {item['target']}",
                       file=sys.stderr)
         print(h['ref'], len(h['edges']), 'modules,',
@@ -172,7 +180,7 @@ def main():
               h['evidence'] + ':', h['reason'],
               file=sys.stderr if h['evidence'] == 'Invalid' else sys.stdout)
     final = history[-1]
-    if parse_failed or any(h['evidence'] == 'Invalid' for h in history):
+    if analysis_failed(history):
         return 2
     if args.strict:
         if final['evidence'] not in VERIFIED:
