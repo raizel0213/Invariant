@@ -1,5 +1,8 @@
 """Exercise the PR entry point on real divergent Git histories, never importing the target."""
 import json
+import os
+import re
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -130,3 +133,56 @@ class PullRequest(unittest.TestCase):
         invalid = self.commit({'checks.json':'{'})
         self.assertIn('Invalid', self.review(missing, invalid, 2))
         self.assertEqual(self.runs()[1]['evaluated'], 0)
+
+    def test_fork_template_permissions_and_inputs(self):
+        workflow = (HOME / 'examples/pr-impact.yml').read_text()
+        self.assertIn('on: pull_request\npermissions:\n  contents: read\n', workflow)
+        self.assertIn('ref: ${{ github.event.pull_request.base.sha }}', workflow)
+        self.assertIn('persist-credentials: false', workflow)
+        self.assertIn('HEAD_SHA: ${{ github.event.pull_request.head.sha }}', workflow)
+        self.assertIn('BASE_SHA: ${{ github.event.pull_request.base.sha }}', workflow)
+        self.assertIn('python3 -I -S base/.github/invariant/pr_impact.py', workflow)
+        self.assertIn('>> "$GITHUB_STEP_SUMMARY"', workflow)
+        self.assertIn("steps.review.outcome == 'failure'", workflow)
+        self.assertIn('path: ${{ runner.temp }}/Invariant-PR.html', workflow)
+        self.assertNotRegex(workflow, r'pull_request_target|secrets\.|: write|git checkout|git switch')
+        self.assertEqual(re.findall(r'uses: (.+?)@[a-f0-9]{40}', workflow),
+                         ['actions/checkout', 'actions/setup-python', 'actions/upload-artifact'])
+        self.assertEqual(workflow.count('uses:'), 3)
+
+    def test_fork_fetch_pins_event_and_runs_only_base_tooling(self):
+        vendor = self.root / '.github/invariant'
+        vendor.mkdir(parents=True)
+        for name in ('pr_impact.py', 'invariant.py', 'impact.py', 'evidence.py',
+                     'import_resolver.py', 'view.html.in'):
+            shutil.copy(HOME / name, vendor)
+        shutil.copytree(HOME / 'fonts', vendor / 'fonts')
+        base = self.commit({'rate.py':'price=1', 'bill.py':'import rate', 'app.py':'import bill'})
+        self.git('switch', '-qc', 'contributor')
+        head = self.commit({'rate.py':'raise RuntimeError("do not run")',
+                            '.github/invariant/pr_impact.py':'raise RuntimeError("wrong tool")'})
+        self.git('update-ref', 'refs/pull/42/head', head)
+        runner = self.root.parent / 'runner'
+        runner.mkdir()
+        subprocess.run(['git', 'clone', '-qb', 'main', '--depth=1', self.root.as_uri(), 'base'],
+                       cwd=runner, check=True)
+        summary = runner / 'summary.md'
+        env = dict(os.environ, BASE_SHA=base, HEAD_SHA=head, PR_NUMBER='42',
+                   GITHUB_STEP_SUMMARY=str(summary), RUNNER_TEMP=str(runner))
+        # Execute the template's literal Bash blocks using the same fail-fast semantics.
+        workflow = (HOME / 'examples/pr-impact.yml').read_text()
+        fetch, review = re.findall(r'run: \|\n((?:          [^\n]+\n)+)', workflow)
+        for block in (fetch, review):
+            self.assertNotIn('${{', block)
+            subprocess.run(['bash', '-eo', 'pipefail', '-c', block], env=env, cwd=runner,
+                           check=True, capture_output=True)
+        self.assertIn('`rate.py` → `bill.py` → `app.py`', summary.read_text())
+        self.output = runner / 'Invariant-PR.html'
+        self.assertEqual([h['revision'] for h in self.runs()], [base, head])
+        self.assertEqual((runner/'base/rate.py').read_text(), 'price=1')
+
+        # A synchronize event can move the pull ref between scheduling and fetch.
+        self.git('update-ref', 'refs/pull/42/head', self.commit({'rate.py':'price=3'}))
+        moved = subprocess.run(['bash', '-eo', 'pipefail', '-c', fetch],
+                               cwd=runner, env=env, capture_output=True)
+        self.assertNotEqual(moved.returncode, 0)

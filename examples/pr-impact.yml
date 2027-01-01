@@ -1,0 +1,46 @@
+name: Invariant PR impact
+on: pull_request
+permissions:
+  contents: read
+
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get trusted analyzer from the base commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Read PR objects without checking out the contributor's files
+        id: objects
+        env:
+          PR_NUMBER: ${{ github.event.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git -C base fetch --no-tags --no-recurse-submodules --depth=1 origin "refs/pull/$PR_NUMBER/head"
+          test "$(git -C base rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+      - if: failure() && steps.objects.outcome != 'success'
+        run: echo 'Invariant could not prepare the base and exact PR head. Check access and rerun the latest event.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare the event snapshots
+        id: review
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 -I -S base/.github/invariant/pr_impact.py base "$BASE_SHA" "$HEAD_SHA" \
+            -o "$RUNNER_TEMP/Invariant-PR.html" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the report even when analysis is partial
+        if: "!cancelled() && (steps.review.outcome == 'success' || steps.review.outcome == 'failure')"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: invariant-pr-${{ github.event.number }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/Invariant-PR.html
+          if-no-files-found: error
+          retention-days: 7
