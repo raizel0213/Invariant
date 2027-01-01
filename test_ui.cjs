@@ -179,3 +179,16 @@ assert.match(execute('stage(run())'),/complete · 4 affected/)
 execute("resetView();setMotion('full')")
 assert.equal(execute('zoom===1&&yaw===0&&!focusFile&&!playing&&!reduced'),true)
 console.log('Snapshot search, qualified names, reduced motion and completion passed')
+
+// A documents-only PR can have zero modules on both sides.
+execute(`const emptyTrace={stages:[],parents:{},distance:{}}
+const emptyRun={...source,edges:{},results:[],imports:[],diff:{},changed:[],affected:[],
+ evidence:'Missing',impact:{...source.impact,changes:{},before:emptyTrace,after:emptyTrace,
+ relations:{added:[],removed:[],retained:[]},phases:[]}}
+data.runs.push(emptyRun,emptyRun)
+choose(data.runs.length-1)`)
+assert.match(app.innerHTML,/No Python modules in this view/)
+assert.equal(execute('frames.length'),0)
+execute('tab=1;render()')
+assert.match(app.innerHTML,/No Python changes detected/)
+console.log('Empty comparison and unchanged Python controls passed')

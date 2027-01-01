@@ -1,13 +1,39 @@
-# Invariant • 0.4
+# Invariant • v1.0.0-rc.2 (local candidate)
 Trace a failed business rule from recorded rows to a Python source change and its potential dependents. Offline, no API keys, no package installation.
 
+## Pull request impact reports
+
+Compare two fetched Git revisions from a trusted Invariant checkout with Python 3.11+ and Git. Replace the example path and refs with the target repository and the two exact commit IDs. Keep both outputs outside the target.
+
+```bash
+python3 -I -S pr_impact.py /path/to/project main feature/fees -o impact.html > impact.md
+```
+
+For a public GitHub project, follow the [Actions quickstart](docs/PR-IMPACT.md) to install the analyzer on the base branch and copy the [workflow template](examples/pr-impact.yml). Open **Actions → Invariant PR impact → Summary**, then download the HTML artifact to inspect paths and evidence offline. The report job makes no PR comments. A successful job can still report a business-rule failure or missing observations.
+
 ## Try it
-Open Invariant.html from the release ZIP in a browser with JavaScript enabled. Choose demo-broken. Tea replenishment expects three items and receives six. Inspect inputs for the full row set. Drag the 3D scene to rotate, play to orbit, scroll to zoom or switch to 2D. Select Changes to see the dropped group constraint. Switch to demo-fixed to compare the recorded results. These original tags are Legacy unverified. Export report downloads Markdown for the selected revision.
+Open Invariant-M5B-Demo.html from the candidate ZIP for the [verified walkthrough](#evidence-inspector-and-verified-demo). Open Invariant-Self-Analysis.html to compare six stages of this project. For the original legacy scenario, run python3 invariant.py in a full clone and open Invariant.html in a browser with JavaScript enabled. Choose demo-broken. Tea replenishment expects three items and receives six. Inspect inputs for the full row set. Drag the 3D scene to rotate, play to orbit, scroll to zoom or switch to 2D. Select Changes to see the dropped group constraint. Switch to demo-fixed to compare the recorded results. These original tags are Legacy unverified. Export report downloads Markdown for the selected revision.
+
+## Investigate in the offline dashboard
+
+Choose Walkthrough in the synthetic demo for an optional eight-step investigation. Use Next or Previous, skip to export, or leave with Escape. No file downloads until you request one. Expand gives the map the workspace and keeps the inspector available as a drawer. Restore or Escape returns to your earlier camera and selection.
+
+Press Ctrl K to find a module or Ctrl Shift P to search commands and modules. Use Up, Down and Enter in either picker. Choose Auto, Full, Reduced or Off for motion. Read the [frontend notes](docs/M5B.md) for the optional static site build. The Pages ZIP contains its own index.html and local reports. The offline dashboard has no site dependency.
+
+## Start from GitHub
+
+    git clone https://github.com/raizel0213/Invariant.git
+    cd Invariant
+    python3 demo_evidence.py -o Invariant-Demo.html
+
+Open the generated file directly. The public branch may predate local qualification. Python 3.11+ with the standard library and Git are sufficient for the demo. Allow writable temporary storage for its disposable history. Keep fonts and view.html.in alongside the scripts. A source ZIP supports working scans and the synthetic demo with Git installed. Without .git it lacks the original scenarios and revision history required for the default report and full test workflow. Use a full clone or the bundle below.
+
+[Release checks](docs/RELEASE-QUALIFICATION.md) · [Independent projects](docs/REAL-WORLD-VALIDATION.md) · [Changes](CHANGELOG.md)
 
 ## Restore the project
-From the extracted release folder, restore the Git history and the three annotated scenarios using the bundle. If you already cloned the repository with tags, skip the clone and cd commands.
+From the extracted release folder, restore the Git history and the three demonstration tags using the bundle. If you already cloned the repository with tags, skip the clone and cd commands.
 
-    git clone Invariant.bundle invariant-dev
+    git clone Invariant-M5B-Source.bundle invariant-dev
     cd invariant-dev
     python3 invariant.py
     python3 demo_evidence.py
@@ -133,4 +159,4 @@ For the verified synthetic walkthrough, run the following command in the trusted
 
     python3 demo_evidence.py -o Invariant-Refined.html
 
-Select regression, find summary.py and expand a previous or current hop. Choose Focus path and then Restore full graph. In stale, open Evidence inspector to see the source mismatch. Recheck and recovery establish the comparable pair. See [pre-M5 measurements](docs/PERFORMANCE.md) for the scope of browser testing.
+Select regression, find summary.py and expand a previous or current hop. Choose Focus path and then Restore full graph. In stale, open Evidence inspector to see the source mismatch. Recheck and recovery establish the comparable pair. See [performance measurements](docs/PERFORMANCE.md) for the scope of browser testing.
