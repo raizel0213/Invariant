@@ -64,7 +64,7 @@ def summary(history):
 
     if impact['partial']:
         warnings = sorted(impact['warnings'], key=lambda w: 'parse error' not in w)
-        lines += ['', f"> **Partial analysis** · {len(warnings)} warnings. Some paths may be missing.",
+        lines += ['', f"> **Partial analysis** · {len(warnings)} warning{'s' if len(warnings) != 1 else ''}. Some paths may be missing.",
                   *[f'> - {literal(w)}' for w in warnings[:3]]]
 
     lines += ['', '### Potential dependents',
@@ -89,7 +89,9 @@ def summary(history):
     if base['external'] or head['external']:
         lines.append(f"External candidates outside the local graph · base {len(base['external'])}, "
                      f"head {len(head['external'])}. Check **Imports** for unresolved dependencies.")
-    lines += ['', '### Business evidence', '']
+    if lines[-1]:
+        lines.append('')
+    lines += ['### Business evidence', '']
     for label, run in zip(('Base', 'Head'), history):
         state = run['evidence']
         if state in VERIFIED:

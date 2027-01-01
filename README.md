@@ -1,6 +1,16 @@
 # Invariant • v1.0.0-rc.2 (local candidate)
 Trace a failed business rule from recorded rows to a Python source change and its potential dependents. Offline, no API keys, no package installation.
 
+## Pull request impact reports
+
+Compare two fetched Git revisions from a trusted Invariant checkout with Python 3.11+ and Git. Replace the example path and refs with the target repository and the two exact commit IDs. Keep both outputs outside the target.
+
+```bash
+python3 -I -S pr_impact.py /path/to/project main feature/fees -o impact.html > impact.md
+```
+
+For a public GitHub project, follow the [Actions quickstart](docs/PR-IMPACT.md) to install the analyzer on the base branch and copy the [workflow template](examples/pr-impact.yml). Open **Actions → Invariant PR impact → Summary**, then download the HTML artifact to inspect paths and evidence offline. The report job makes no PR comments. A successful job can still report a business-rule failure or missing observations.
+
 ## Try it
 Open Invariant-M5B-Demo.html from the candidate ZIP for the [verified walkthrough](#evidence-inspector-and-verified-demo). Open Invariant-Self-Analysis.html to compare six stages of this project. For the original legacy scenario, run python3 invariant.py in a full clone and open Invariant.html in a browser with JavaScript enabled. Choose demo-broken. Tea replenishment expects three items and receives six. Inspect inputs for the full row set. Drag the 3D scene to rotate, play to orbit, scroll to zoom or switch to 2D. Select Changes to see the dropped group constraint. Switch to demo-fixed to compare the recorded results. These original tags are Legacy unverified. Export report downloads Markdown for the selected revision.
 

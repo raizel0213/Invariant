@@ -101,7 +101,7 @@ class PullRequest(unittest.TestCase):
         base = self.commit({'a.py':'', 'other.py':'import a'})
         head = self.commit({'a.py':'def ('})
         md = self.review(base, head, 2)
-        self.assertIn('Partial', md)
+        self.assertIn('1 warning. Some paths may be missing.', md)
         self.assertIn('parse error', md)
         self.assertIn('`a.py` → `other.py`', md)
         self.assertTrue(self.runs()[1]['impact']['partial'])
