@@ -289,3 +289,40 @@ Local drivers and logs under /workspace/work/m5 include controls, inspect_runs.p
 User excerpt — “This phase explicitly authorizes frontend source implementation and visual refinement.” Input 7c6e977. Selector and reasoning settings unknown. The scope inventory is ab9bab6. The report changes are 6fa72ab. The static build and entry point are 5b91d49 and 880b50e. The original ignore pattern covered all HTML, so the site entry now has a narrow exception.
 
 Node caught a name collision between the command opener and the existing SVG palette. Chromium then exposed Enter activating the restored trigger twice. Renamed the opener, prevented the default Enter action and added a check for a closed dialog. Visual review led to a condensed search row and larger phone labels. See [M5B](M5B.md) for build instructions and [performance](PERFORMANCE.md) for mixed timing results. The visual review includes the pre-change dashboard captures from M5, browser screenshots, runtime logs and a real Chromium screencast. The six-revision analysis still ends at d8f8cf8. No remote changes.
+
+## E12 · Local pull request impact reports
+
+The RC2 review and owner observations live in local Git notes E10–E11 on 7a0d103. This separate feature branch started at that clean commit. User excerpt — “Do not execute untrusted PR code.” Model selector and reasoning effort unknown. No remote changes.
+
+- Baseline — `bash ../work/pr/run.sh baseline` ran 52 Python tests in 9.424 s and passed the legacy and verified dashboard checks. The local wrapper runs the commands below with separate output folders and fail-fast shell settings.
+- Red controls — `python3 -m unittest -v test_pr_impact` failed all seven initial cases in a8f3d28 because the entry point was absent. The first implementation passed six. A filename with angle brackets remained literal inside a code span. Escaping those characters as well as backticks and control characters made the bounded summary test pass.
+- Implementation — 1ad54bb shares the analyzer, renderer and failure policy. 2de88aa adds the opt-in Actions template and tests a shallow clone against a local refs/pull/42/head. The fixture replaces the analyzer on the contributor branch. The base tool still runs, and a moved ref fails the SHA check. No contributor checkout, dependency installation or comments. 0996505 explains empty graphs and adds further evidence controls. b4c9161 contains the installation guide and sample.
+- Review fixture — `python3 ../work/pr/browser.py` used a temporary main and feature/fees history. From 9b43548 to eadc078, rates.py reached invoice.py and then checkout.py. The legacy.py → audit.py path existed only on the base side. Both captures were missing. Offline Chromium at 1366×768 and 390×844 exercised this report, a syntax error, unchanged Python and no Python, checking overflow, page errors and unexpected requests. The example also exercised reduced-motion replay, path inspection and Markdown download. Screenshot inspection revealed an unexplained empty map, prompting the new empty-state text.
+- Workflow validation — `../work/pr/actionlint .github/workflows/check.yml examples/pr-impact.yml` passed with actionlint 1.7.7. `python3 ../work/pr/install.py` compared the guide's YAML byte for byte, parsed it with PyYAML, syntax-checked run blocks with Bash, installed the documented files into a temporary project and ran the fetch and review blocks against a local pull ref. It produced a readable summary and standalone HTML. These workspace-only drivers are supplemental. The committed unittest exercises the fork simulation without PyYAML.
+- Frontend regression — `python3 pages/build.py "$d/Invariant-Evidence-Intelligence.html" "$d/self.html" "$d/site"` and `python3 pages/verify.py "$d/site" "$d/screens"` passed at 1366, 390, 768, 1280 and 1920 pixels with d set to ../work/pr/final. No animation changes.
+
+The new template has **only local verification**. Hosted action execution, fork approval policy, runner permissions, job-summary rendering and artifact download remain unverified. The prior RC2 hosted runs do not cover these commits.
+
+### Reproduce the regression suite from a trusted checkout
+
+```bash
+set -eo pipefail
+d=$(mktemp -d)
+python3 -m unittest -v
+python3 invariant.py
+node test_ui.cjs
+for ref in demo-base demo-broken demo-fixed; do
+  code=0
+  python3 invariant.py sample --refs "$ref" --strict -o "$d/$ref.html" > "$d/$ref.log" || code=$?
+  test "$code" = 2
+  grep -F 'Legacy unverified' "$d/$ref.log"
+  test -s "$d/$ref.html"
+done
+python3 sample/capture.py | diff - sample/checks.json
+python3 demo_evidence.py -o "$d/Invariant-Evidence-Intelligence.html"
+node test_ui.cjs "$d/Invariant-Evidence-Intelligence.html"
+git diff --check
+git fsck --full
+```
+
+Final run — `bash ../work/pr/run.sh final` passed 64 Python tests in 14.159 s, including 12 PR cases. Nine default Node groups and the additional verified-demo assertions passed. All three legacy strict exits were 2. The trusted sample matched and the synthetic strict sequence passed. Git fsck returned success with the same dangling e116cd7 temporary PR merge object seen at baseline. No objects were pruned.
