@@ -326,3 +326,39 @@ git fsck --full
 ```
 
 Final run — `bash ../work/pr/run.sh final` passed 64 Python tests in 14.159 s, including 12 PR cases. Nine default Node groups and the additional verified-demo assertions passed. All three legacy strict exits were 2. The trusted sample matched and the synthetic strict sequence passed. Git fsck returned success with the same dangling e116cd7 temporary PR merge object seen at baseline. No objects were pruned.
+
+## E13 · Hosted PR impact verification
+
+[PR #3](https://github.com/raizel0213/Invariant/pull/3) compares main at
+`43f403e5870f3f4394465be76aa9bd0f8c758f93` with the feature branch, including
+the earlier RC2 work. The vendored example alone could not trigger Actions.
+Since main lacks the analyzer, the active workflow separately checks out
+reviewed analyzer `082dbbf3fedda5c098e8a424890eebc528f5e161`. Review any
+future changes to that pin. The impact job reads PR objects without checking
+out the head. The separate regression jobs execute candidate tests.
+
+- Repeated the E12 sequence with `bash ../work/pr/run.sh host`. All 64 Python
+  tests passed in 13.922 s, along with nine Node groups, demo assertions,
+  legacy strict exits, sample comparison and synthetic gates.
+  `../work/pr/actionlint .github/workflows/*.yml` passed.
+- For head `2a5568283a72fe22c0b75baef041f79d302977b4`, the
+  [impact run](https://github.com/raizel0213/Invariant/actions/runs/53102778075)
+  passed. Logs showed read-only Contents and Metadata. The [push](https://github.com/raizel0213/Invariant/actions/runs/53102763342)
+  and [PR](https://github.com/raizel0213/Invariant/actions/runs/53102778038)
+  matrices passed on Python 3.11 and 3.12.
+- Downloaded artifact 18387032780, ran `unzip -tq` and compared both entries
+  with `cmp` against isolated local regeneration using the same analyzer
+  and revisions. Both matched. SHA-256 for Invariant-PR.html was
+  `2cf5d14053f30bd966ec701576bcf121107056cc06190c4f1ace39dfdc4c3565`
+  and impact.md was `ee654e65210790d411cc90b1d64ca7ac11ae3770a8a817f32a3df01933e79f1c`.
+- Reviewed the Markdown sent to the job summary. One modified module, four
+  added, none deleted, six direct dependents per snapshot and no indirect
+  dependents. Both snapshots lacked root checks.json. No business verdict.
+  Offline Chromium at 1366×768 and 390×844 with reduced motion showed
+  21 nodes. Replay and inspecting the path to capture_evidence.py worked
+  without JS errors.
+
+This was a same-repository PR. Fork configuration was tested locally only.
+GitHub's rendered Markdown layout was not independently inspected. Artifacts
+expire after seven days. A follow-up comparison checks the job summary file
+directly against the Markdown before upload.
