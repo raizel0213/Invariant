@@ -74,7 +74,7 @@ dialog h2{margin-bottom:16px}dialog p{color:#c6d2e8}dialog::backdrop{background:
 .popup{max-height:65%;overflow:auto;position:absolute;left:12px;bottom:10px;max-width:calc(100% - 24px);padding:13px 16px;border-radius:12px;background:#111e32f7;border:1px solid #405775;overflow-wrap:anywhere;font-size:13px}
 .popup p{margin-top:6px;color:#c0cde2}.popup button{padding:4px}
 @keyframes flow{to{stroke-dashoffset:-105}}
-.flow{animation:flow 3s linear infinite}
+.flow{animation:flow 3s linear 1}
 @media(prefers-reduced-motion:reduce){.flow{animation:none}button{transition:none}}
 @media(max-height:810px) and (min-width:970px){.bar{height:54px}.title{margin:12px 0}.scene{min-height:324px}.rule{padding:10px 14px}.section{padding:12px 16px}.stats{margin:8px 0}.hist{padding:10px 16px;margin-top:12px}.track{margin-top:7px}.track button{padding:7px 12px}.stats>div{padding:6px 12px}}
 @media(max-width:969px){.layout{grid-template-columns:1fr}.scene{min-height:0;aspect-ratio:2}.wide{display:none}.bar{gap:8px}.title{gap:10px}.rule{padding:12px}.mapbox{display:block}}
@@ -90,9 +90,9 @@ dialog h2{margin-bottom:16px}dialog p{color:#c6d2e8}dialog::backdrop{background:
 @keyframes bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
 @keyframes sweep{to{stroke-dashoffset:-124}}
 @keyframes ignite{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
-.radar{animation:radar 3s ease-out infinite}
-.sweep{animation:sweep 4s linear infinite}
-.float{animation:bob 4s ease-in-out infinite}
+.radar{animation:radar 3s ease-out 1}
+.sweep{animation:sweep 4s linear 1}
+.float{animation:bob 4s ease-in-out 1}
 .arrive{animation:ignite .68s ease-out both}
 @media(prefers-reduced-motion:reduce){.sweep,.float,.radar,.arrive{animation:none}}
 @media(max-width:680px){.transport{gap:8px;padding:10px;flex-wrap:wrap;justify-content:space-between}.transport .grow{order:3;flex-basis:100%}}
@@ -185,15 +185,95 @@ button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visi
  .section{padding:9px 14px}.rule{padding:8px 14px}.hist{padding:8px 14px}
  .title{margin:8px 0}.scene{min-height:290px}.info p{margin:4px 0}
 }
+/* Investigation workspace */
+.bar{gap:10px}
+#project{max-width:23vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar button,.bar select{min-height:34px}
+#commands,#walk,.expandBtn,.drawer{border:1px solid #304567;background:#121f36;color:#cee3ff;padding:7px 11px;font-size:12px}
+#walk,.expandBtn{color:#8aeaff}
+#commands kbd{color:#aac1eb}
+.title nav{gap:4px;padding:4px}
+.mapbox{border-color:#344968;background:linear-gradient(145deg,#111f37,#091121 58%)}
+.maphead .tools:last-child{border:1px solid #263b5d;padding:2px;border-radius:10px;background:#0d172a}
+.legend{gap:14px;color:#bdcee9;flex-wrap:wrap}
+.rule.on{box-shadow:inset 3px 0 #72e2ff;background:linear-gradient(90deg,#18334a,#101d31)}
+.rule.no.on{box-shadow:inset 3px 0 #ff878c;background:linear-gradient(90deg,#3d2231,#201c30)}
+.stats strong{font-variant-numeric:tabular-nums}
+.stats>div:not(.wrong){background:#15253d;border-color:#354865}
+.info .kicker{color:#c3d9ff}
+.audit[open],.prior[open]{background:#101f35}
+.audit summary{font-weight:600}
+.track button{position:relative}
+.track .on{background:linear-gradient(120deg,#173354,#131f39);box-shadow:inset 0 -2px #83ddff}
+.track button[data-stale=true] strong{color:#ffd389}
+.track button:before{content:attr(data-step);color:#acc3e7;font:11px monospace}
+:focus-visible{outline:2px solid #89edff!important;outline-offset:-2px}
+#notice:not(:empty){border:1px solid #72e2ff;background:#102841;color:#e5fbff}
+#palette{width:min(540px,94vw);padding:18px;background:#101a2e;border:1px solid #445879;color:#f1f6ff}
+#palette::backdrop{background:#020716bd}
+#query{background:#080f20;border:1px solid #33486c;color:white;padding:14px;width:100%;font:inherit;border-radius:9px;margin:12px 0}
+#choices{max-height:45vh;overflow:auto}
+#choices button{display:flex;width:100%;padding:11px;color:#ceddf6;background:none;text-align:left;overflow-wrap:anywhere}
+#choices [aria-selected=true],#choices button:hover{background:#20385b;color:#90edff}
+#coach{position:sticky;top:0;z-index:9;margin:0 auto;padding:10px 2.5%;background:#112641;border-block:1px solid #305376;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#coach p{margin:0;flex:1 1 340px;font-size:13px;line-height:1.5}
+#coach strong{color:#85edff;margin-right:10px}
+#coach[hidden],button[hidden],.drawer{display:none}
+.expanded .drawer{display:flex}
+.expanded main,.expanded .bar{width:98%;max-width:none}
+.expanded .layout{grid-template-columns:1fr}
+.expanded .scene{min-height:calc(100dvh - 275px)}
+.expanded aside{display:none}
+.expanded.showInspector aside{display:flex;position:fixed;z-index:7;right:1%;bottom:12px;width:min(365px,96%);max-height:65dvh;overflow:auto;box-shadow:0 15px 55px #000b;background:#0d1628}
+.expanded.showInspector aside>*{flex-shrink:0}
+.expanded .hist,.expanded footer{display:none}
+@keyframes appear{from{opacity:.6;transform:translateY(4px)}}
+html[data-still=no] :is(.info,.inspector,.audit[open]>div,.prior[open] p,#notice:not(:empty),.track .on,.content,#palette[open],#coach p){animation:appear .2s ease-out}
+html[data-still=no] button{transition:background-color .14s,color .14s,box-shadow .14s}
+html[data-still=yes] *{transition:none!important;animation:none!important}
+@media(max-width:1040px){.bar .crumb,.bar .split,#commands kbd{display:none}.legend{gap:8px}}
+@media(max-width:680px){
+ .bar{height:auto;flex-wrap:wrap;padding:7px 0;gap:5px}.bar .grow{display:none}.brand{margin-right:auto}
+ .bar #motion{max-width:96px}.bar .ghost{display:none}
+ #commands,#walk,.bar .primary{padding:6px 9px;min-height:32px}
+ #commands{order:2}.bar .primary{order:3}.bar #walk{order:1}
+ .expanded .scene{min-height:55dvh}
+ .title{flex-wrap:wrap}.title .drawer,.expandBtn{padding:6px 8px}.maphead{flex-wrap:wrap}
+ .expanded.showInspector aside{max-height:50dvh}
+ #coach{gap:4px}#coach button{padding:7px}
+}
+@media(max-width:680px){
+ .title .finder{flex:1;width:auto;min-width:110px;order:2}
+ .expandBtn,.drawer{order:3}
+ .scene{aspect-ratio:.9}
+ #findResult{min-width:100%}
+}
+@media(min-width:681px) and (max-width:1160px){
+ .title,.bar{flex-wrap:wrap}.bar{height:auto;min-height:54px;padding:6px 0}
+ .title nav{order:2}.title>.grow{display:none}
+ .title .finder{margin-left:auto}
+}
+.scene{background:#091121}
+.track .mono{color:#acbbd6}
+#findResult:not([hidden]){border-color:#72e2ff;background:#142d48;color:#ddf8ff}
 </style></head><body>
 <header><div class="bar">
 <svg width="32" height="36" viewBox="0 0 40 40" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.3">
 <path d="M20 3 36 12 20 21 4 12Z" stroke="#86ebff"/><path d="m4 20 16 9 16-9" stroke="#6aaaff"/><path d="m4 28 16 9 16-9" stroke="#987dfa"/></svg>
 <span class="brand">Invariant</span><span class="split"></span><span class="crumb muted">Workspace</span><span class="crumb muted">/</span><b class="crumb" id="project"></b>
-<div class="grow"></div><select id="motion" aria-label="Motion preference" onchange="setMotion(this.value)"><option value="auto">Auto motion</option><option value="full">Full motion</option><option value="reduce">Reduced motion</option><option value="off">Motion off</option></select><button class="ghost" onclick="document.getElementById('help').showModal()" aria-label="Guide"><svg width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="9" cy="9" r="7.5"/><path d="M6.7 7a2.3 2.3 0 1 1 3.7 1.8Q9 9.5 9 11m0 1v1.5"/></svg>Guide</button>
+<div class="grow"></div><button id="walk" hidden onclick="startTour()">Walkthrough</button><button id="commands" aria-keyshortcuts="Control+Shift+P" onclick="openCommands()">Commands <kbd>⇧ Ctrl P</kbd></button><select id="motion"  aria-label="Motion preference" onchange="setMotion(this.value)"><option value="auto">Auto motion</option><option value="full">Full motion</option><option value="reduce">Reduced motion</option><option value="off">Motion off</option></select><button class="ghost" onclick="document.getElementById('help').showModal()" aria-label="Guide"><svg width="17" height="17" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5"><circle cx="9" cy="9" r="7.5"/><path d="M6.7 7a2.3 2.3 0 1 1 3.7 1.8Q9 9.5 9 11m0 1v1.5"/></svg>Guide</button>
 <button class="primary" onclick="download()"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3"/></svg>Export report</button>
-</div></header><div role="status" id="notice"></div><main id="app"></main>
-<dialog id="help"><h2>Investigate a regression</h2><p>Press Ctrl K to find a module by filename or dotted package path. Use the arrow keys to browse results, Enter to inspect and Escape to clear. Reset camera fits the whole graph. Large maps wrap into rows for readability. Choose a snapshot to compare recorded results against the rules. In the bundled Roastery example, start at demo-broken, inspect Tea replenishment, then select demo-fixed.</p><p>Previous and Current filter the map for the selected comparison. Counts in the evidence panel refer to the selected revision. Comparison includes dashed removed edges and deleted modules. Its overlay is never used to derive paths. Click a module to inspect shortest reverse paths and expand individual steps. Motion off shows the final state immediately. Use the slider to inspect individual stages. Above 60 modules the map uses simplified symbols during navigation. Replay impact starts at the changed modules and travels one step at a time to modules that import them. Scrub the timeline to inspect each hop. Explode splits each module into a lid, crystal and base. This is a visual effect. Drag to orbit the map or use the arrow keys while focused. Zoom with + and −. Reset with 0. Switch to 2D for a flat view. Arrows point to imports. During replay, highlighted arrows reverse to show potential impact. Click a node to see its direct relationships. Impact follows imports backwards and includes changed files. This shows where to review, not proof of a cause.</p><p>Data shows the recorded inputs. A filter compares IDs including duplicates. Range and uniqueness count violations. Sum compares a captured total with a fresh calculation.</p><p>Use the Python CLI included in the release to analyze another project. This offline file displays a snapshot and does not read your disk. Review embedded data and source changes before sharing.</p><button class="primary" onclick="help.close()">Close guide</button></dialog>
+</div></header><div role="status" id="notice"></div><dialog id="palette" aria-labelledby="commandTitle"><div class="between"><h2 id="commandTitle">Commands & modules</h2><button class="ghost" onclick="$('palette').close()">Close</button></div>
+<input id="query" autofocus role="combobox" aria-expanded="true" aria-controls="choices" aria-label="Find a command or module" placeholder="Search commands or modules…" oninput="commands()" onkeydown="navigate(event)">
+<div id="choices" role="listbox" aria-label="Results"></div><small>↑ ↓ Navigate · Enter select · Esc dismiss</small></dialog>
+<section id="coach" hidden aria-label="Guided investigation"><p aria-live="polite"><strong id="number"></strong><span id="instruction"></span></p>
+<button id="tourExport" class="primary" onclick="download()">Export Markdown</button>
+<button id="previous" class="ghost" onclick="stepTour(-1)">Previous</button>
+<button id="advance" class="primary" onclick="stepTour(1)">Next</button>
+<button class="ghost" onclick="stepTour(7-tour.step)">Skip to export</button>
+<button class="ghost" onclick="endTour()">Exit</button></section>
+<main id="app"></main>
+<dialog id="help"><h2>Investigate a regression</h2><p>Press Ctrl Shift P for commands. Escape closes expanded mode. Press Ctrl K to find a module by filename or dotted package path. Use the arrow keys to browse results, Enter to inspect and Escape to clear. Reset camera fits the whole graph. Large maps wrap into rows for readability. Choose a snapshot to compare recorded results against the rules. In the bundled Roastery example, start at demo-broken, inspect Tea replenishment, then select demo-fixed.</p><p>Previous and Current filter the map for the selected comparison. Counts in the evidence panel refer to the selected revision. Comparison includes dashed removed edges and deleted modules. Its overlay is never used to derive paths. Click a module to inspect shortest reverse paths and expand individual steps. Motion off shows the final state immediately. Use the slider to inspect individual stages. Above 60 modules the map uses simplified symbols during navigation. Replay impact starts at the changed modules and travels one step at a time to modules that import them. Scrub the timeline to inspect each hop. Explode splits each module into a lid, crystal and base. This is a visual effect. Drag to orbit the map or use the arrow keys while focused. Zoom with + and −. Reset with 0. Switch to 2D for a flat view. Arrows point to imports. During replay, highlighted arrows reverse to show potential impact. Click a node to see its direct relationships. Impact follows imports backwards and includes changed files. This shows where to review, not proof of a cause.</p><p>Data shows the recorded inputs. A filter compares IDs including duplicates. Range and uniqueness count violations. Sum compares a captured total with a fresh calculation.</p><p>Use the Python CLI included in the release to analyze another project. This offline file displays a snapshot and does not read your disk. Review embedded data and source changes before sharing.</p><button class="primary" onclick="help.close()">Close guide</button></dialog>
 <script>
 const data=/*DATA*/;
 const $=id=>document.getElementById(id), e=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -291,7 +371,9 @@ function prepare(h){
   added:new Set(v.relations.added.map(e=>edgeKey(...e))),
   removed:new Set(v.relations.removed.map(e=>edgeKey(...e)))}
 }
+function cancelGlide(){if(cameraFrame)cancelAnimationFrame(cameraFrame);cameraFrame=0}
 function clearSelection(){
+ cancelGlide()
  clearTrace();focusFile='';pathFocus=null;spinning=false;drag=null;suppress=false
  split=opened?1:0
  if(request&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(request)
@@ -304,6 +386,7 @@ function choose(i){
 }
 function switchSide(s){clearSelection();side=s;render()}
 function setMotion(value){
+ cancelGlide()
  motion=value;reduced=value==='off'||value==='reduce'||(value==='auto'&&!!preference?.matches)
  if(document.documentElement)document.documentElement.dataset.still=reduced?'yes':'no'
  if(reduced){if(request)cancelAnimationFrame(request);request=0;spinning=playing=false;split=opened?1:0;document.getAnimations?.().forEach(a=>a.cancel())}
@@ -331,19 +414,21 @@ function focusPath(s){
 }
 function restore(){pathFocus=null;render()}
 // A short centering adjustment on selection only. Manual input takes over immediately.
-function centerSelection(){
+function centerSelection(center=false){
  const world=$('world')
- if(reduced||mobile()||!world?.querySelectorAll||fileList.length>60)return
+ if(!world?.querySelectorAll)return
  const names=pathFocus?.nodes||[focusFile||run().results[selected]?.module]
  const points=[...world.querySelectorAll('.node')].filter(n=>names.includes(n.getAttribute('aria-label')))
  if(!points.length)return
  const centers=points.map(n=>n.transform.baseVal.getItem(0).matrix)
  const box=world.ownerSVGElement.viewBox.baseVal
- const drift=(axis,size)=>Math.max(-.045,Math.min(.045,.5-centers.reduce((sum,c)=>sum+c[axis],0)/centers.length/size))*100
+ const limit=center?.49:.045
+ const drift=(axis,size)=>Math.max(-limit,Math.min(limit,.5-centers.reduce((sum,c)=>sum+c[axis],0)/centers.length/size))*100
  world.style.transform=`translate(${drift('e',box.width)}%,${drift('f',box.height)}%)`
- world.style.transition='transform .36s ease-out'
+ world.style.transition=reduced?'none':'transform .36s ease-out'
 }
 function releaseCamera(){
+ cancelGlide()
  const world=$('world')
  if(world?.style){world.style.transition='none';world.style.transform=''}
 }
@@ -429,7 +514,7 @@ function animateScene(t){
  if(dt>=(fileList.length>60?85:50)){
   last=t
   const dest=opened?1:0
-  if(split!==dest)split=dest?Math.min(1,split+dt/720):Math.max(0,split-dt/720)
+  if(split!==dest)split=dest?Math.min(1,split+dt/420):Math.max(0,split-dt/420)
   if(playing){
    replay=Math.min(reach(run())+1,replay+dt/1470)
    if(replay>=frames.length){playing=false;refreshMap();if(split!==dest)schedule();return}
@@ -444,6 +529,7 @@ function animateScene(t){
  if(playing||spinning||split!==(opened?1:0))schedule()
 }
 function toggleReplay(){
+ cancelGlide()
  if(!frames.length)return
  if(reduced){clearSelection();replay=frames.length;refreshMap();return}
  if(!playing&&(replay<0||replay>=reach(run())+1))replay=0
@@ -466,6 +552,7 @@ function scrub(v){
  $('caption').title=$('caption').textContent=stage(run());paint()
 }
 function explode(){
+ cancelGlide()
  if(flat){flat=false;yaw=0;tilt=.53;zoom=1}
  focusFile='';pathFocus=null;opened=!opened
  if(reduced||fileList.length>60)split=opened?1:0
@@ -566,8 +653,8 @@ function draw(h,focus,live=null){
  const pos={},type={},active=new Set(h.affected)
  names.forEach(n=>{
   let [x,y]=points[n]||[W/2,H/2]
-  const lift=0,dep=(y-H/2+lift)*.92
-  pos[n]=flat?[W/2+(x-W/2)*zoom,H/2+(y-H/2)*zoom,0,zoom]:project(x-W/2,(dep*Math.sin(.53)-(y-H/2))/Math.cos(.53),dep)
+  const lift=n===focus&&!compact?10:0,dep=(y-H/2)*.92
+  pos[n]=flat?[W/2+(x-W/2)*zoom,H/2+(y-H/2)*zoom,0,zoom]:project(x-W/2,(dep*Math.sin(.53)-(y-H/2))/Math.cos(.53)+lift,dep)
   type[n]=h.impact.changes[n]==='deleted'?2:h.changed.includes(n)?(h.failures.has(n)?2:4):active.has(n)?1:0
   if(n===focus&&!h.changed.includes(n))type[n]=3
  })
@@ -600,7 +687,7 @@ function draw(h,focus,live=null){
   const connected=frame?.trace.parents[n]?.includes(target)
   const transit=connected?progress-dist[target]:-1
   const supporting=h.impact.before.parents[n]?.includes(target)||h.impact.after.parents[n]?.includes(target)
-  const bright=pathFocus?pathFocus.links.has(key):trace?connected:supporting
+  const bright=pathFocus?pathFocus.links.has(key):trace?connected:focusFile?n===focusFile||target===focusFile:supporting
   const color=pathFocus&&bright?'#70d9ff':removed?'#ff998c':added?'#5aebc6':bright?(type[target]===2?'#fa8d9a':'#ad8aff'):'#628bd6'
   if(simple){
    const reverse=(trace&&connected)||(pathFocus&&bright)
@@ -623,8 +710,8 @@ function draw(h,focus,live=null){
   ${bright&&!removed&&!flat&&!trace&&!compact&&!pathFocus&&h.impact.phases.length===1?`<path d="${line}" stroke="#fff" stroke-width="2.3" stroke-dasharray="7 98" stroke-linecap="round" class="flow"/>`:''}
   <path d="M-5 -5 1 0 -5 5" transform="translate(${mx} ${my}) rotate(${angle+((trace&&connected)||(pathFocus&&bright)?180:0)})" stroke-width="2.8" stroke-linecap="round"/>${trace&&!reduced&&!compact&&transit>=0&&transit<1?packet(x,y,a,b,c,d,u,v,ease(transit),color):''}</g>`
  }
- const labels=h.labels,boxes=[]
- const ordered=simple?names:names.slice().sort((a,b)=>pos[a][2]-pos[b][2])
+ const labels=h.labels,boxes=[],captions=[]
+ const ordered=simple?names:names.slice().sort((a,b)=>a===focus?-1:b===focus?1:pos[b][2]-pos[a][2])
  for(const n of ordered){
   const [x,y,,scale]=pos[n],id=h.ids.get(n),t=type[n],col=themes[t][0],light=themes[t][1],picked=n===focus
   const kind=h.impact.changes[n],ghost=kind==='deleted'&&side==='compare'
@@ -656,23 +743,24 @@ function draw(h,focus,live=null){
   <polygon points="${face(top)}" fill="url(#t${t})"/>
   ${mini?'':`<polygon points="${face(top)}" transform="translate(0 ${-top*ct*.43}) scale(.57)" fill="none" stroke="white" stroke-width="2" opacity=".85"/>`}</g>`
   const label=labels.get(n)
-  const w=Math.max(98,label.length*9+22)
-  const offset=Math.round(s*(flat?47:60)),factor=tiny?1.18:1
+  const w=Math.max(98,label.length*10+22)
+  const offset=Math.round(s*(flat?47:60)),factor=tiny?1.32:1
   let dy=offset
-  if(packages||size>12){
+  if(!compact||packages||size>12){
    // Move package labels to a free row. Dense views retain full hover titles.
    const fits=v=>boxes.every(b=>Math.abs(b.x-x)>(b.w+w)*factor/2+3||Math.abs(b.y-y-v)>30*factor)
    dy=[offset,-offset-12,offset+38,-offset-50].find(v=>y+v>16&&y+v<H-16&&fits(v))
    if(dy!==undefined)boxes.push({x,y:y+dy,w})
   }
-  nodes+=`<g transform="translate(${x} ${y})" opacity="${pathFocus&&!pathFocus.nodes.includes(n)?.18:seen?1:.32}" data-kind="${kind}" class="node"  tabindex="0" role="button" aria-label="${e(n)}" aria-description="${badge||'Unchanged'}"><title>${e(n)}</title>
+  const depthLight=Math.max(.68,Math.min(1,.9+pos[n][2]/950))
+  const body=`<g transform="translate(${x} ${y})" opacity="${pathFocus&&!pathFocus.nodes.includes(n)?.18:seen?1:.32}" data-kind="${kind}" class="node"  tabindex="0" role="button" aria-label="${e(n)}" aria-description="${badge||'Unchanged'}"><title>${e(n)}</title>
   <g transform="scale(${s})">
   ${ghost?'<circle r="46" fill="none" stroke="#ffa69d" stroke-dasharray="4 5" stroke-width="2"/>':''}
-  <g opacity="${ghost?.46:1}">
+  <g opacity="${ghost?.46:picked?1:depthLight}">
   ${now?`<ellipse rx="${51+18*pulse}" ry="${27+11*pulse}" cy="16" stroke="#c7f7ff" fill="none" stroke-width="2.2"/>`:''}
   <circle class="halo" r="${picked?100:78}" fill="url(#a${t})" opacity="${picked?.88:.5}"/>
   ${flat||compact&&!cut?`<circle r="30" stroke="${col}" stroke-width="2.5" fill="#132440"/><circle r="13" fill="${col}"/>`:`
-  <ellipse cy="${round(44*ct)}" rx="70" ry="${round(55*st)}" fill="url(#a${t})"/>
+  <ellipse cy="${round(42*ct)}" rx="45" ry="15" fill="#030914" opacity=".64"/><ellipse cy="${round(44*ct)}" rx="70" ry="${round(55*st)}" fill="url(#a${t})"/>
   ${picked?`<ellipse cy="${round(37*ct)}" rx="62" ry="${round(62*st)}" fill="none" stroke="${col}" opacity=".5" stroke-dasharray="4 5"/>`:''}
   ${block(-24,-29,true)}
   <polygon points="${face(-21)}" fill="#0d1631" stroke="${col}" stroke-width="1.5"/>
@@ -683,12 +771,15 @@ function draw(h,focus,live=null){
   <g transform="translate(0 ${-13*cut*ct})">
   <circle cx="${vertex(1,29).split(',')[0]}" cy="${vertex(1,29).split(',')[1]}" r="2" fill="white"/></g></g>
   `}</g></g>
+  ${badge?`<text y="${-Math.round(s*(56+12*cut))}" text-anchor="middle" fill="${light}" font-size="12" letter-spacing="1.8">${badge}</text>`:''}</g>`
+  nodes=body+nodes
+  captions.push(`<g pointer-events="none" transform="translate(${x} ${y})" opacity="${pathFocus&&!pathFocus.nodes.includes(n)?.18:seen?1:.32}">
   <g ${dy===undefined?'visibility="hidden"':''} transform="translate(0 ${dy??offset}) scale(${factor})">
   <rect x="${-w/2}" y="-14" width="${w}" height="28" fill="#0b1426" rx="7" stroke="${col}" stroke-opacity="${picked?.96:.32}"/>
-  <text text-anchor="middle" y="5" font-size="15" font-weight="bold" fill="${picked?light:'#e0eaff'}">${e(label)}</text></g>
-  ${badge?`<text y="${-Math.round(s*(56+12*cut))}" text-anchor="middle" fill="${light}" font-size="12" letter-spacing="1.8">${badge}</text>`:''}
-  </g>`
+  <text text-anchor="middle" y="5" font-size="16" font-weight="bold" fill="${picked?light:'#e0eaff'}">${e(label)}</text></g>
+  </g>`)
  }
+ nodes+=captions.join('')
  if(live)return
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="monospace" tabindex="0" aria-label="Module graph. Drag to rotate, use plus and minus to zoom." onpointerdown="startDrag(event)" onpointermove="moveDrag(event)" onpointerup="stopDrag(event)" onpointercancel="stopDrag(event)" onclick="activateNode(event)" onkeydown="activateNode(event);keys(event)" onwheel="wheel(event)">
  <defs>${palette}<marker id="direction" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5" stroke="#a9bde5" fill="none"/></marker><radialGradient id="fog"><stop stop-color="#233773"/><stop offset="1" stop-color="#091121"/></radialGradient></defs>
@@ -727,6 +818,7 @@ function paint(){
  if(found.length) findModules()
 }
 function orbit(){
+ cancelGlide()
  if(reduced)return
  clearTrace();spinning=!spinning
  if(spinning)flat=false
@@ -761,7 +853,7 @@ function keys(ev){
  const k=ev.key
  if(!['+','=','-','0','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return
  ev.preventDefault()
- if(k==='0')return resetView()
+ if(k==='0')return glide(true)
  if(['+','=','-'].includes(k))return magnify(k==='-'?-.1:.1)
  if(!flat){yaw+=k==='ArrowLeft'?-.1:k==='ArrowRight'?.1:0;tilt=Math.min(1.25,Math.max(.22,tilt+(k==='ArrowUp'?.08:k==='ArrowDown'?-.08:0)));paint()}
 }
@@ -771,7 +863,7 @@ function inspect(i){
  clearSelection();focusFile=fileList[i]
  const j=run().results.findIndex(r=>r.module===focusFile)
  if(j!==-1)selected=j
- refreshMap();centerSelection()
+ refreshMap();centerSelection();if(expanded)drawer(true)
 }
 function importDetails(h,path){
  const records=h.imports.filter(r=>r.source===path)
@@ -814,7 +906,7 @@ function openMatch(){
  if(window.innerWidth<970)document.querySelector('aside').scrollIntoView({block:'nearest'})
 }
 function searchKey(ev){
- if(ev.key==='Escape'){$('findModule').value='';findModules();ev.target.blur()}
+ if(ev.key==='Escape'){if(expanded&&!ev.target.value)return expandMap();$('findModule').value='';findModules();ev.target.blur()}
  if(ev.key==='Enter'){ev.preventDefault();openMatch()}
  if(found.length&&['ArrowDown','ArrowUp'].includes(ev.key)){
   ev.preventDefault()
@@ -853,7 +945,7 @@ function graph(h,f){
  <div class="tools modes" aria-label="Map snapshot">${modes}</div>
  <div class="tools"><button class="switch ${!flat?'on':''}" onclick="flat=false;resetView()">3D</button><button class="switch ${flat?'on':''}" onclick="flat=true;resetView()">2D</button>
  ${reduced?'':tool(spinning?'Pause orbit':'Orbit map','orbit()',spinning?'pause':'play',spinning)}
- ${tool('Zoom out','magnify(-.14)','minus')}${tool('Zoom in','magnify(.14)','plus')}${tool('Reset camera','resetView()','reset')}
+ ${tool('Zoom out','magnify(-.14)','minus')}${tool('Zoom in','magnify(.14)','plus')}${tool('Reset camera','glide(true)','reset')}
  </div></div><div class="scene" onpointerover="previewNode(event)" onpointerout="previewNode(event)" onfocusin="previewNode(event)" onfocusout="previewNode(event)">${draw(scene,f)}<div id="preview">${dense?e(focusFile):''}</div></div>
  <div class="legend">${legend(4,'Added')}<span>Modified</span>${legend(2,'Deleted')}${legend(3,'◎ Selected')}${legend(0,'Unchanged')}${legend(1,'Direct / indirect')}<span>┄ Removed link</span><span>+ New link</span></div>${transport(h)}`
 }
@@ -948,7 +1040,162 @@ function structurePanel(h){
  <p>${e(h.reason)}</p><p>Add a valid checks.json from a trusted capture and rebuild to enable Data and business rules.</p></div>`
 }
 
+// A snapshot stores UI choices only. Analytical data stays in data.runs.
+let expanded=false, savedMap, tour=null, actions=[], activeChoice=0, cameraFrame=0
+function remember(){
+ return {idx,tab,selected,side,focusFile,pathFocus,yaw,tilt,zoom,flat,opened,split,replay,playing,spinning,
+  audit:document.querySelector('.audit')?.open,prior:document.querySelector('.prior')?.open,
+  query:$('findModule')?.value,scroll:window.scrollY,pan:$('world')?.style.transform}
+}
+function resume(s){
+ clearSelection()
+ ;({idx,tab,selected,side,focusFile,pathFocus,yaw,tilt,zoom,flat,opened,split,replay,playing,spinning}=s)
+ if(reduced){playing=spinning=false;split=Number(opened)}
+ render()
+ for(const name of ['audit','prior']){
+  const d=document.querySelector('.'+name)
+  if(d)d.open=!!s[name]
+ }
+ if(s.query&&$('findModule')){$('findModule').value=s.query;findModules()}
+ if($('world'))$('world').style.transform=s.pan||''
+ if(playing||spinning||split!==Number(opened))schedule()
+ window.scrollTo(0,s.scroll)
+}
+function expandMap(){
+ if(tour)return
+ expanded=!expanded
+ document.body.classList.toggle('expanded',expanded)
+ document.body.classList.remove('showInspector')
+ $('walk').hidden=expanded||!canWalk
+ if(expanded){
+  savedMap=remember();tab=0;render();drawer(!!focusFile);window.scrollTo(0,0)
+ }else resume(savedMap)
+ document.querySelector('.expandBtn')?.focus({preventScroll:true})
+}
+function drawer(show){
+ document.body.classList.toggle('showInspector',show)
+ const button=document.querySelector('.drawer')
+ if(button)button.setAttribute('aria-expanded',String(show))
+}
+function openAudit(){
+ clearSelection();tab=0;render()
+ if(expanded)drawer(true)
+ const panel=document.querySelector('.audit')
+ panel.open=true;panel.querySelector('summary').focus()
+}
+function glide(reset){
+ cancelGlide()
+ if(reduced||dense||typeof requestAnimationFrame==='undefined'){
+  if(reset)resetView()
+  else{releaseCamera();zoom=1;paint()}
+  return
+ }
+ spinning=false;releaseCamera()
+ const start=performance.now(),from=[yaw,tilt,zoom]
+ function move(t){
+  const k=(1-Math.min(1,Math.max(0,t-start)/380))**3
+  if(reset){yaw=from[0]*k;tilt=.53+(from[1]-.53)*k}
+  zoom=1+(from[2]-1)*k
+  paint()
+  if(k)cameraFrame=requestAnimationFrame(move)
+  else{cameraFrame=0;if(reset)resetView();else render()}
+ }
+ cameraFrame=requestAnimationFrame(move)
+}
+function commands(){
+ const q=$('query').value.trim().toLowerCase()
+ const list=[]
+ const add=(title,fn)=>{if(title.toLowerCase().includes(q))list.push({title,fn})}
+ if(tab===0){
+  if(focusFile)add('Focus selected module',()=>{if(expanded)drawer(true);centerSelection(true);document.querySelector('aside').scrollIntoView({block:'nearest'})})
+  add('Fit graph',()=>glide(false))
+  add('Reset camera',()=>glide(true))
+  if(frames.length)add(playing?'Pause replay':reduced?'Show impact':'Replay impact',toggleReplay)
+  add(opened?'Assemble modules':'Explode modules',explode)
+  add(flat?'Switch to 3D':'Switch to 2D',()=>{flat=!flat;resetView()})
+  if(!tour)add(expanded?'Restore workspace':'Expand investigation',expandMap)
+ }else add('Open impact map',()=>{tab=0;render()})
+ if(tab!==1)add('Open changes',()=>{tab=1;render()})
+ add('Open evidence',openAudit)
+ add('Export report',download)
+ add('Keyboard shortcuts and guide',()=>$('help').showModal())
+ if(canWalk&&!expanded&&!tour)add('Guided investigation',startTour)
+ if(tab===0)for(const path of q?matchesFor(q):fileList)list.push({title:path,fn:()=>inspect(fileList.indexOf(path))})
+ actions=list;activeChoice=0
+ $('choices').innerHTML=list.map(({title},i)=>`<button role="option" id="choice${i}" tabindex="-1" onclick="executeChoice(${i})">${e(title)}</button>`).join('')||'<p>No match. Try a filename or “fit”.</p>'
+ highlight()
+}
+function highlight(){
+ const input=$('query')
+ const target=$('choice'+activeChoice)
+ $('choices').querySelector('[aria-selected=true]')?.setAttribute('aria-selected','false')
+ if(!target){input.removeAttribute('aria-activedescendant');return}
+ target.setAttribute('aria-selected','true')
+ input.setAttribute('aria-activedescendant',target.id)
+ target.scrollIntoView({block:'nearest'})
+}
+function openCommands(){
+ $('palette').showModal();$('query').value='';commands();$('query').focus()
+}
+function executeChoice(i){
+ if(!actions[i])return
+ $('palette').close();actions[i].fn()
+}
+function navigate(ev){
+ if(!actions.length)return
+ if(ev.key==='Enter'){ev.preventDefault();executeChoice(activeChoice)}
+ if(['ArrowUp','ArrowDown'].includes(ev.key)){
+  ev.preventDefault()
+  activeChoice=(activeChoice+actions.length+(ev.key==='ArrowUp'?-1:1))%actions.length
+  highlight()
+ }
+}
+const canWalk=data.runs.length===5&&['baseline','regression','stale','recheck','recovery'].every((r,i)=>data.runs[i]?.ref===r)
+ &&data.runs[1].evidence==='Verified failure'&&data.runs[2].evidence==='Stale'&&data.runs[4].transitions.some(t=>t.kind==='Recovered')
+function startTour(){
+ if(!canWalk||tour)return
+ tour={saved:remember(),step:0}
+ $('coach').hidden=false;stepTour(0)
+}
+function stepTour(delta){
+ const i=tour.step+=delta
+ if(i>7)return endTour()
+ tab=i===3?1:0
+ choose(i<5?1:i===5?2:4)
+ const c=run().results[selected]
+ const texts=['The regression snapshot has a verified mismatch.',c.name+' is selected. Inspect the highlighted rule.',
+  'Expected '+c.expected+' · actual '+c.actual+'. Compare the preceding observation.',
+  'Review the changed lines in '+c.module+'. Check the dropped condition.',
+  'Follow the highlighted reverse imports. These are potential dependents.',
+  'Compare source digests. Stale observations cannot verify this revision.',
+  'Compare recovery with the adjacent recheck. The matching rows satisfy the rule again.',
+  'Export the recovery report as Markdown. The report covers the selected snapshot.']
+ const audit=document.querySelector('.audit'),prior=document.querySelector('.prior')
+ if(audit)audit.open=i===5
+ if(prior)prior.open=i===2||i===6
+ if(i===4)toggleReplay()
+ $('instruction').textContent=texts[i];$('number').textContent=(i+1)+' / 8'
+ $('previous').disabled=!i;$('advance').textContent=i===7?'Finish':'Next'
+ $('tourExport').hidden=i!==7
+ $('advance').focus({preventScroll:true})
+ window.scrollTo(0,0)
+ const target=document.querySelector(['.track .on','.rule.on','.stats','.mapbox','.scene','.audit','.prior','#coach'][i])
+ if(target&&target.getBoundingClientRect().bottom>innerHeight)target.scrollIntoView({block:'center'})
+}
+function endTour(){
+ const old=tour.saved;tour=null;$('coach').hidden=true;resume(old);$('walk').focus({preventScroll:true})
+}
+document.addEventListener?.('keydown',ev=>{
+ if($('help').open||$('palette').open)return
+ if((ev.ctrlKey||ev.metaKey)&&ev.shiftKey&&ev.key.toLowerCase()==='p'){ev.preventDefault();openCommands()}
+ if(ev.key==='Escape'&&ev.target.id!=='findModule'){
+  if(expanded)expandMap()
+  else if(tour)endTour()
+ }
+})
 function render(){
+ if(expanded&&tab!==0){const next=tab;expandMap();tab=next}
+
  found=[];cursor=0
  const revisionFocus=document.activeElement?.closest?.('.track')
  const keepAudit=!entering&&document.querySelector?.('.audit')?.open
@@ -959,16 +1206,18 @@ function render(){
  prepare(h)
  if(tab!==0)clearSelection()
  const tabs=['Impact map','Changes','Data','Imports'].map((label,i)=>`<button class="${i===tab?'on':''}" ${i===2&&!c?'disabled title="Data requires valid checks.json"':''} onclick="tab=${i};render()">${glyph(['map','diff','table','imports'][i],16)}${label}</button>`).join('')
- const track=data.runs.map((s,i)=>`<button aria-current="${idx===i?'step':'false'}" class="${idx===i?'on':''}" title="${e(s.title)}" onclick="choose(${i})">${verified(s)?icon(!failures(s)):glyph('map')}<span class="grow"><strong>${e(s.ref)}</strong><small>${e(s.evidence)}</small><small class="counts">${summary(s)}</small></span><span class="mono muted">${e(s.sha)}</span></button>`).join('')
+ const track=data.runs.map((s,i)=>`<button data-step="${String(i+1).padStart(2,'0')}" data-stale="${s.evidence==='Stale'}" aria-current="${idx===i?'step':'false'}" class="${idx===i?'on':''}" title="${e(s.title)}" onclick="choose(${i})">${verified(s)?icon(!failures(s)):glyph('map')}<span class="grow"><strong>${e(s.ref)}</strong><small>${e(s.evidence)}</small><small class="counts">${summary(s)}</small></span><span class="mono muted">${e(s.sha)}</span></button>`).join('')
  $('project').textContent=data.name
  $('app').innerHTML=`
- <div class="title row"><h1>Impact explorer</h1>${badge(h)}<div class="grow"></div>${tab===0?finder():''}<nav>${tabs}</nav></div>
+ <div class="title row"><h1>Impact explorer</h1>${badge(h)}<div class="grow"></div>${tab===0?finder():''}<nav>${tabs}</nav>
+ ${tab===0&&!tour?`<button class="drawer" onclick="drawer(!document.body.classList.contains('showInspector'))">Inspector</button><button class="expandBtn" onclick="expandMap()">${expanded?'↙ Restore':'↗ Expand'}</button>`:''}</div>
  ${partial?`<details class="warning"><summary>Partial map · ${countLabel(h.impact.warnings.length,'analysis warning')}</summary>${h.impact.warnings.map(w=>`<p>${e(w)}</p>`).join('')}</details>`:''}<div class="layout"><section class="mapbox panel">${pane(h,c)}</section>
  <aside class="panel">
  ${focusFile?inspector(h,focusFile):evidencePanel(h)+(c?rulePanel(h,r,c,n):structurePanel(h))}</aside></div>
  <section class="panel hist"><div class="between"><h2>Revision history</h2><small class="wide">${e(h.title)}</small></div><div class="track">${track}</div></section>
- <footer>Invariant 0.4 &nbsp; · &nbsp; Offline snapshot &nbsp; · &nbsp; Replay follows potential impact through static imports.</footer>`
+ <footer>Invariant · RC 2 &nbsp; · &nbsp; Offline snapshot &nbsp; · &nbsp; Replay follows potential impact through static imports.</footer>`
  if(document.querySelector){
+  if(expanded)drawer(document.body.classList.contains('showInspector'))
   if(keepAudit)document.querySelector('.audit')?.setAttribute('open','')
   if(keepPrevious)document.querySelector('.prior')?.setAttribute('open','')
   const chosen=document.querySelector('.rule.on')
@@ -1003,7 +1252,7 @@ if(typeof window!=='undefined'){
 function download(){
  try{
   saveMarkdown()
-  $('notice').textContent='Markdown download requested'
+  $('notice').textContent='Markdown download requested · ' + run().ref
   setTimeout(()=>$('notice').textContent='',2600)
  }catch(err){$('notice').textContent='Download failed · '+err.message}
 }
@@ -1027,10 +1276,11 @@ function saveMarkdown(){
 }
 reduced=!!preference?.matches
 if(document.documentElement)document.documentElement.dataset.still=reduced?'yes':'no'
+if(typeof window!=='undefined')$('walk').hidden=!canWalk
 choose(idx)
 if(typeof window!=='undefined'&&!reduced&&fileList.length<=60){
  document.querySelectorAll('.node').forEach((node,i)=>{
-  node.animate([{opacity:0},{opacity:1}],{duration:540,delay:i*75,fill:'backwards'})
+  node.animate([{opacity:0},{opacity:1}],{duration:300,delay:Math.min(i*32,180),fill:'backwards'})
  })
 }
 </script></body></html>

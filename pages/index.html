@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invariant — Python impact explorer</title>
+<link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#home"><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"><path d="M20 3 36 12 20 21 4 12Z" stroke="#86ebff"/><path d="m4 20 16 9 16-9" stroke="#6aaaff"/><path d="m4 28 16 9 16-9" stroke="#987dfa"/></svg>Invariant</a>
+<button id="menu" aria-controls="links" aria-expanded="false">Menu</button>
+<nav id="links"><a href="#case">Walkthrough</a><a href="#results">Validation</a><a href="#install">Install</a><a href="https://github.com/raizel0213/Invariant/blob/main/README.md">Docs ↗</a></nav>
+<button id="motion" aria-pressed="true">Motion on</button>
+</div></header>
+<main id="home" class="wrap">
+<section class="hero">
+<div><small>PYTHON &nbsp; / &nbsp; OFFLINE IMPACT EXPLORER</small>
+<h1>Understand the impact of <em>every change.</em></h1>
+<p>Explore Python dependencies, replay historical changes and investigate business regressions.</p>
+<div class="actions"><a class="cta" href="demo.html">Launch Demo &nbsp; →</a><a href="https://github.com/raizel0213/Invariant">View on GitHub ↗</a></div>
+</div>
+<figure><div class="line"><small>01 &nbsp; / &nbsp; SYNTHETIC ROASTERY</small><strong>Regression</strong></div>
+<div id="stage"><img id="map" src="map-1.svg" alt="Seven Python modules. Impact from filters.py reaches inventory, summary and capture." width="948" height="460"></div>
+<figcaption><span>7 modules · 4 potentially affected</span>
+<button id="left" aria-label="Rotate left">←</button><button id="right" aria-label="Rotate right">→</button>
+<button id="split" aria-pressed="false">Explode</button></figcaption>
+</figure></section>
+<section id="case">
+<small>02 &nbsp; / &nbsp; FOLLOW A REGRESSION</small><h2>Why did three matches become six?</h2>
+<p>A stock filter dropped its category check. Compare recorded rows with the rule, then follow the imports to see where to review the change.</p>
+<div class="steps"><button aria-pressed="true">01 &nbsp; Regression</button><button aria-pressed="false">02 &nbsp; Impact</button><button aria-pressed="false">03 &nbsp; Stale evidence</button><button aria-pressed="false">04 &nbsp; Recovery</button></div>
+<p id="detail" aria-live="polite">Tea replenishment returned three unexpected IDs. The other three rules still passed.</p>
+<a href="demo.html"><img class="screen" src="regression.png" width="1366" height="768" alt="Open the interactive Roastery dashboard"></a>
+</section>
+<section id="results"><small>03 &nbsp; / &nbsp; VALIDATION</small><h2>From the fixture to real packages</h2>
+<div class="numbers"><div><b>91 modules</b>Click · 157 edges</div><div><b>37 modules</b>Requests · 100 edges</div><div><b>46 controls</b>42 expected links · 4 absent</div></div>
+<p>All sampled pairs matched at M5. Seven Requests imports remained unresolved. Static paths suggest where to investigate. They cannot prove why a result changed.</p>
+<div class="actions"><a href="self.html">Explore Invariant’s six revisions →</a><a href="validation.txt">Read the validation notes</a></div></section>
+<section id="install"><small>04 &nbsp; / &nbsp; LOCAL SETUP</small><h2>Run it on your own code</h2><p>Use Python 3.11+ and Git. Keep the report outside the inspected directory. No package installation or API key is required.</p>
+<pre tabindex="0">git clone https://github.com/raizel0213/Invariant.git
+cd Invariant
+python3 invariant.py /path/to/project -o review.html</pre>
+<p>Open review.html locally. For historical comparisons, use a Git checkout. Business checks require separately recorded observations. Inspect embedded data before sharing.</p>
+<a href="https://github.com/raizel0213/Invariant/blob/main/docs/EVIDENCE.md">Read the evidence contract ↗</a></section>
+</main></body></html>
