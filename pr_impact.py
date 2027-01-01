@@ -59,6 +59,9 @@ def summary(history):
             paths = [p for p, change in impact['changes'].items() if change == kind]
             lines.append(f'- **{kind.title()} ({len(paths)})** · {limited(paths) or "—"}')
 
+        if 'added' in impact['changes'].values() and 'deleted' in impact['changes'].values():
+            lines.append('\nMoves appear as separate deletions and additions.')
+
     if impact['partial']:
         warnings = sorted(impact['warnings'], key=lambda w: 'parse error' not in w)
         lines += ['', f"> **Partial analysis** · {len(warnings)} warnings. Some paths may be missing.",
@@ -70,7 +73,7 @@ def summary(history):
         lines.append('No additional dependents found in the resolved graphs.')
     else:
         for phase in impact['phases']:
-            label = {'before':'Base', 'after':'Head', 'both':'Base and head'}[phase]
+            label = {'before': 'Base', 'after': 'Head', 'both': 'Base and head'}[phase]
             trace = impact['before' if phase == 'before' else 'after']
             stages = trace['stages']
             direct = stages[1] if len(stages) > 1 else []
@@ -83,6 +86,9 @@ def summary(history):
                     lines.append(f'  - … {len(paths)-4} more in the HTML report')
             lines.append('')
 
+    if base['external'] or head['external']:
+        lines.append(f"External candidates outside the local graph · base {len(base['external'])}, "
+                     f"head {len(head['external'])}. Check **Imports** for unresolved dependencies.")
     lines += ['', '### Business evidence', '']
     for label, run in zip(('Base', 'Head'), history):
         state = run['evidence']
@@ -94,7 +100,7 @@ def summary(history):
         lines.append(f'- {label} · **{state}** · {detail}')
     if all(h['evidence'] in VERIFIED for h in history):
         transitions = Counter(t['kind'] for t in head['transitions'])
-        lines.append('- Rule comparison · ' + ', '.join(f'{k} ({v})' for k,v in transitions.items()))
+        lines.append('- Rule comparison · ' + ', '.join(f'{k} ({v})' for k, v in transitions.items()))
     if head['missing_required']:
         lines.append('- ⚠ Missing previously verified rules · ' + limited(head['missing_required']))
     lines += ['', 'Source matching cannot authenticate the producer or the observations.',

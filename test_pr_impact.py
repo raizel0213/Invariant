@@ -186,3 +186,32 @@ class PullRequest(unittest.TestCase):
         moved = subprocess.run(['bash', '-eo', 'pipefail', '-c', fetch],
                                cwd=runner, env=env, capture_output=True)
         self.assertNotEqual(moved.returncode, 0)
+
+    def test_rev_names_and_warnings_without_a_parse_failure(self):
+        self.commit({'a.py':'import os'})
+        self.git('switch', '-qc', 'working')
+        self.commit({'a.py':'__import__("os")'})
+        (self.root / 'a.py').write_text('def (')
+        md = self.review('main', 'working')
+        self.assertIn('Partial analysis', md)
+        self.assertIn('dynamic', md)
+        self.assertNotIn('parse error', md)
+        self.assertEqual(self.runs()[1]['revision'], self.git('rev-parse', 'HEAD'))
+
+    def test_rule_removed_and_invalid_base(self):
+        data = fixture({'a.py':b'x=1'})
+        invalid = self.commit({'a.py':'x=1', 'checks.json':'{'})
+        complete = self.commit({'checks.json':json.dumps(data)})
+        self.assertIn('Invalid', self.review(invalid, complete, 2))
+        data['checks'].pop()
+        head = self.commit({'checks.json':json.dumps(data)})
+        self.assertIn('Missing previously verified rules · `floor`', self.review(complete, head))
+
+    def test_unverified_legacy_is_not_a_verified_result(self):
+        base = self.commit({'a.py':'x=1'})
+        legacy = dict(rows=[dict(id='a', x=1)],
+                      checks=[dict(name='Bound', module='a.py', rule='range', field='x', min=0)])
+        head = self.commit({'checks.json':json.dumps(legacy)})
+        md = self.review(base, head)
+        self.assertIn('Legacy unverified', md)
+        self.assertNotIn('Verified pass', md)

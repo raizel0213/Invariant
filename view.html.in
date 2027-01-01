@@ -946,14 +946,14 @@ function graph(h,f){
  <div class="tools"><button class="switch ${!flat?'on':''}" onclick="flat=false;resetView()">3D</button><button class="switch ${flat?'on':''}" onclick="flat=true;resetView()">2D</button>
  ${reduced?'':tool(spinning?'Pause orbit':'Orbit map','orbit()',spinning?'pause':'play',spinning)}
  ${tool('Zoom out','magnify(-.14)','minus')}${tool('Zoom in','magnify(.14)','plus')}${tool('Reset camera','glide(true)','reset')}
- </div></div><div class="scene" onpointerover="previewNode(event)" onpointerout="previewNode(event)" onfocusin="previewNode(event)" onfocusout="previewNode(event)">${draw(scene,f)}<div id="preview">${dense?e(focusFile):''}</div></div>
+ </div></div><div class="scene" onpointerover="previewNode(event)" onpointerout="previewNode(event)" onfocusin="previewNode(event)" onfocusout="previewNode(event)">${draw(scene,f)}<div id="preview">${!fileList.length?'No Python modules in this view.':dense?e(focusFile):''}</div></div>
  <div class="legend">${legend(4,'Added')}<span>Modified</span>${legend(2,'Deleted')}${legend(3,'◎ Selected')}${legend(0,'Unchanged')}${legend(1,'Direct / indirect')}<span>┄ Removed link</span><span>+ New link</span></div>${transport(h)}`
 }
 function pane(h,c){
  const f=focusFile||c?.module
  if(tab===0)return graph(h,f)
 
- if(tab===1)return '<div class="content"><h2>Source changes</h2><p class="muted">'+(idx?'Compared with '+e(data.runs[idx-1].ref):'First snapshot establishes the baseline.')+'</p>'+Object.entries(h.diff).map(([n,s])=>'<b>'+e(n)+'</b><pre>'+s.split('\n').map(line=>'<span style="color:'+(line.startsWith('+')?'#76ebc4':line.startsWith('-')?'#ffa692':'inherit')+'">'+e(line)+'</span>').join('\n')+'</pre>').join('')+(c?'<h3>Review these checks</h3>'+e(h.results.filter(r=>h.affected.includes(r.module)).map(r=>r.name).join(', ')||'No check mapped to an affected file'):'')+'</div>'
+ if(tab===1)return '<div class="content"><h2>Source changes</h2><p class="muted">'+(idx?'Compared with '+e(data.runs[idx-1].ref):'First snapshot establishes the baseline.')+'</p>'+(idx&&!h.changed.length?'<p>No Python changes detected.</p>':'')+Object.entries(h.diff).map(([n,s])=>'<b>'+e(n)+'</b><pre>'+s.split('\n').map(line=>'<span style="color:'+(line.startsWith('+')?'#76ebc4':line.startsWith('-')?'#ffa692':'inherit')+'">'+e(line)+'</span>').join('\n')+'</pre>').join('')+(c?'<h3>Review these checks</h3>'+e(h.results.filter(r=>h.affected.includes(r.module)).map(r=>r.name).join(', ')||'No check mapped to an affected file'):'')+'</div>'
  if(tab===2){
  const keys=[...new Set(h.rows.flatMap(r=>Object.keys(r)))]
  return '<div class="content"><h2>Captured inputs</h2><div class="scroll"><table><thead><tr>'+keys.map(k=>'<th>'+e(k)+'</th>').join('')+'</tr></thead><tbody>'+h.rows.map(r=>'<tr>'+keys.map(k=>'<td>'+e(Object.hasOwn(r,k)?r[k]:'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><details open><summary>Rule and recorded output</summary><pre>'+e(JSON.stringify(c.spec,null,2))+'</pre></details></div>'
@@ -1032,7 +1032,7 @@ function structurePanel(h){
  return `<div class="section line">
  <div class="between"><h2>Structural Analysis</h2><small>Current snapshot</small></div>
  <div class="stats"><div><small>Modules</small><strong>${Object.keys(h.edges).length}</strong></div>${glyph('next')}<div><small>Local dependencies</small><strong>${edgeCount(h)}</strong></div></div>
- <small>Select a module to inspect its imports and direct dependents.</small></div>
+ <small>${Object.keys(h.edges).length?'Select a module to inspect its imports and direct dependents.':'No Python modules in this snapshot. Check the selected revisions and source layout.'}</small></div>
  <div class="section"><h2>Import diagnostics</h2>
  <p class="muted">${countLabel(h.external.length,'external candidate')} · ${countLabel(h.warnings.length,'warning')}</p>
  <button class="link" onclick="tab=3;render()">Review imports ${glyph('next',16)}</button></div>
